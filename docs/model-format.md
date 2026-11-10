@@ -129,7 +129,7 @@ For a preprocessed spectrum `x` (length p):
 
 ## 7. Limits
 
-```json
+```text
 {"sets": [
    {"name": "theoretical",
     "t2": [{"confidence": 0.95, "method": "f-new-observation", "value": 12.3}, ...],

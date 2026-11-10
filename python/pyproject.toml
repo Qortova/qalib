@@ -18,6 +18,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
 parity = ["openpyxl>=3.1"]
+docs = ["sphinx>=8", "myst-parser>=4", "pydata-sphinx-theme>=0.16", "numpydoc>=1.8"]
 
 [tool.hatch.version]
 path = "src/herschel/__init__.py"

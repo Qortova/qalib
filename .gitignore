@@ -23,6 +23,7 @@ TestResults/
 
 # Docs build
 docs/_build/
+docs/generated/
 
 # OS / editors
 .DS_Store
