@@ -1,0 +1,36 @@
+{
+ "about": "Datasets used for parity reports and tutorials (docs/spec.md §7). Data are downloaded or exported into .cache/datasets/ at run time and are not committed until decision DS-1 is made. Licence text is quoted from the source.",
+ "datasets": [
+  {
+   "id": "tecator",
+   "title": "Tecator meat NIR (fat, moisture, protein)",
+   "source": "https://lib.stat.cmu.edu/datasets/tecator",
+   "file": "tecator/tecator.txt",
+   "sha256": "e435c0538cd706473d87525da595d75dbff43a58bf2694104bd948081c3790d7",
+   "licence": "The data are available in the public domain with no responsability from the original data source. The data can be redistributed as long as this permission note is attached.",
+   "redistributable": true,
+   "attribution": "If results from these data are used in a publication we want you to mention the instrument and company name (Tecator) in the publication. Recorded on a Tecator Infratec Food and Feed Analyzer (850-1050 nm, NIT).",
+   "citation": "Borggaard C, Thodberg HH (1992) Optimal minimal neural interpretation of spectra. Anal Chem 64:545-551."
+  },
+  {
+   "id": "gasoline",
+   "title": "Gasoline NIR (octane)",
+   "source": "R package pls, data(gasoline); exported by parity/r/export_datasets.R",
+   "file": "gasoline/NIR.csv",
+   "licence": "Described by its authors as available for general use; no licence stated. Bundled in R package pls (GPL-2).",
+   "redistributable": false,
+   "attribution": "",
+   "citation": "Kalivas JH (1997) Two data sets of near infrared spectra. Chemom Intell Lab Syst 37:255-259."
+  },
+  {
+   "id": "simdata",
+   "title": "Simulated UV/Vis spectra of three-component mixtures",
+   "source": "R package mdatools, data(simdata); exported by parity/r/export_datasets.R",
+   "file": "simdata/spectra_c.csv",
+   "licence": "MIT (R package mdatools, copyright holder Sergey Kucheryavskiy, 2016).",
+   "redistributable": true,
+   "attribution": "Keep the MIT copyright notice.",
+   "citation": "Kucheryavskiy S (2020) mdatools - R package for chemometrics. Chemom Intell Lab Syst 198:103937."
+  }
+ ]
+}
