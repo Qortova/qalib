@@ -189,17 +189,28 @@ def test_q_limit_jackson_mudholkar_has_its_coverage():
     X = rng.normal(size=(n, p)) * sd
     m = PCA(A).fit(X)
     new = rng.normal(size=(20000, p)) * sd
-    for method in ("jackson-mudholkar", "box"):
+    for method in ("jackson-mudholkar", "box-eigenvalues", "box"):
         rate = (m.q_residuals(new) > m.q_limit(0.95, method)).mean()
         assert 0.035 < rate < 0.065, (method, rate)
 
 
 def test_q_limit_falls_back_to_box_when_jackson_mudholkar_is_undefined():
     lam = np.concatenate([[1.0], np.full(700, 0.001)])  # h0 < 0
-    q = RNG.chisquare(5, 200)
     with pytest.warns(UserWarning, match="Box"):
-        limit, used = q_limit(lam, q, 0.95)
-    assert used == "box" and limit > 0
+        limit, used = q_limit(lam, None, 0.95)
+    assert used == "box-eigenvalues"
+    assert limit == q_limit(lam, None, 0.95, "box-eigenvalues")[0]
+
+
+def test_box_eigenvalues_matches_the_exact_quantile_of_a_weighted_chi_square():
+    # Q of a new Gaussian observation is sum(λ_j z_j²); Box's approximation from the
+    # eigenvalues should be close to its exact 95 % quantile. Measured: 1.8 % low on this extreme
+    # spectrum (one large eigenvalue, 700 tiny ones), where Jackson-Mudholkar is undefined.
+    rng = np.random.default_rng(5)
+    lam = np.concatenate([[1.0], np.full(700, 0.001)])
+    q = (lam * rng.chisquare(1, (100000, lam.size))).sum(axis=1)
+    exact = np.quantile(q, 0.95)
+    assert abs(q_limit(lam, None, 0.95, "box-eigenvalues")[0] / exact - 1) < 0.025
 
 
 # ---------------------------------------------------------------- PLS-DA

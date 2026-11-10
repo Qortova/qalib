@@ -1,4 +1,4 @@
-{"sha256":"6a7ad00aa3ced375c6bf15343a2736f9bf761a331e45bef483421346125167fd",
+{"sha256":"267a9fa4db3f386b29c89ab5cfe0f42acd3a4dd5cf072c82f6d24a4279b18eda",
  "format": "herschel-model",
  "format_version": "1.0",
  "model_id": "00000000-0000-4000-8000-000000000006",
@@ -196,13 +196,13 @@
   "q": [
    {
     "confidence": 0.95,
-    "method": "box",
-    "value": 15.131891596691899
+    "method": "box-eigenvalues",
+    "value": 9.44509078653508
    },
    {
     "confidence": 0.99,
-    "method": "box",
-    "value": 24.506671145281867
+    "method": "box-eigenvalues",
+    "value": 12.564040882805505
    }
   ],
   "parameters": {

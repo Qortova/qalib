@@ -20,7 +20,7 @@ import numpy as np
 from scipy import stats
 
 T2_METHODS = ("f-new-observation", "beta-calibration", "f", "chi2")
-Q_METHODS = ("jackson-mudholkar", "box")
+Q_METHODS = ("jackson-mudholkar", "box-eigenvalues", "box")
 
 
 def _check_confidence(confidence: float) -> float:
@@ -74,40 +74,43 @@ def q_limit(residual_eigenvalues=None, q_calibration=None, confidence: float = 0
     ----------
     residual_eigenvalues : array-like
         Eigenvalues of the covariance of the calibration residuals (divisor n - 1), needed for
-        "jackson-mudholkar".
+        "jackson-mudholkar" and "box-eigenvalues".
     q_calibration : array-like
         Q values of the calibration samples, needed for "box".
     method : str
-        "jackson-mudholkar" (Jackson & Mudholkar 1979), or "box": a scaled χ², ``g·χ²(c; h)`` with
-        ``g = var/(2·mean)`` and ``h = 2·mean²/var`` of the calibration Q (Box 1954; Nomikos &
-        MacGregor 1995).
+        "jackson-mudholkar": the normal approximation of Jackson & Mudholkar (1979).
+        "box-eigenvalues": Box's (1954) scaled χ², ``g·χ²(c; h)`` with ``g = θ2/θ1`` and
+        ``h = θ1²/θ2`` from the residual eigenvalues (``θk = Σ λ^k``).
+        "box": the same scaled χ² with its two moments estimated from the calibration Q values,
+        ``g = var/(2·mean)`` and ``h = 2·mean²/var`` (Nomikos & MacGregor 1995).
 
     Returns
     -------
     limit : float
     method_used : str
-        Jackson-Mudholkar's approximation needs ``h0 > 0``; when it is not, the Box limit is used
-        instead, with a warning, and reported here.
+        Jackson-Mudholkar's approximation needs ``h0 > 0``. When it is not, "box-eigenvalues" is
+        used instead, with a warning, and reported here (decision D-013).
     """
     c = _check_confidence(confidence)
-    if method == "jackson-mudholkar":
+    if method in ("jackson-mudholkar", "box-eigenvalues"):
         lam = np.asarray(residual_eigenvalues, dtype=np.float64)
         lam = lam[lam > 0]
         if lam.size == 0:
             return 0.0, method
         t1, t2, t3 = lam.sum(), (lam**2).sum(), (lam**3).sum()
-        h0 = 1.0 - 2.0 * t1 * t3 / (3.0 * t2 * t2)
-        if h0 > 0:
-            z = stats.norm.ppf(c)
-            inner = z * np.sqrt(2.0 * t2 * h0 * h0) / t1 + 1.0 + t2 * h0 * (h0 - 1.0) / (t1 * t1)
-            if inner > 0:
-                return float(t1 * inner ** (1.0 / h0)), method
-        if q_calibration is None:
-            raise ValueError("Jackson-Mudholkar is undefined here (h0 <= 0) and no calibration "
-                             "Q values were given for the Box fallback.")
-        warnings.warn("Jackson-Mudholkar's Q limit is undefined for these residual eigenvalues "
-                      "(h0 <= 0); using Box's approximation instead.", UserWarning, stacklevel=2)
-        method = "box"
+        if method == "jackson-mudholkar":
+            h0 = 1.0 - 2.0 * t1 * t3 / (3.0 * t2 * t2)
+            if h0 > 0:
+                z = stats.norm.ppf(c)
+                inner = (z * np.sqrt(2.0 * t2 * h0 * h0) / t1 + 1.0
+                         + t2 * h0 * (h0 - 1.0) / (t1 * t1))
+                if inner > 0:
+                    return float(t1 * inner ** (1.0 / h0)), method
+            warnings.warn("Jackson-Mudholkar's Q limit is undefined for these residual "
+                          "eigenvalues (h0 <= 0); using Box's approximation from the same "
+                          "eigenvalues instead.", UserWarning, stacklevel=2)
+            method = "box-eigenvalues"
+        return float(t2 / t1 * stats.chi2.ppf(c, t1 * t1 / t2)), method
     if method == "box":
         q = np.asarray(q_calibration, dtype=np.float64)
         m, v = q.mean(), q.var(ddof=1)
