@@ -29,7 +29,8 @@ By construction, $\sum_j \mathrm{VIP}_j^2 = p$.
 ## Checked by
 
 `test_models.py`: $\sum_j \mathrm{VIP}_j^2 = p$ for NIPALS and SIMPLS. In the parity reports, the
-VIP of a SIMPLS model agrees with R `mdatools` (which fits PLS with SIMPLS) to $10^{-12}$. The VIP
+VIP of a SIMPLS model agrees with R `mdatools` (which fits PLS with SIMPLS) within $10^{-6}$ on four
+datasets ($3 \times 10^{-12}$ to $10^{-7}$). The VIP
 of a NIPALS model differs from it by 15–63 % on the same data, which is why the weights are named
 in the convention.
 
