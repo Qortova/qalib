@@ -1,0 +1,110 @@
+{"sha256":"47fe2e54678b56abe38656c78598c84f3460f45453732fa98d10c0796c7873a8",
+ "format": "herschel-model",
+ "format_version": "1.0",
+ "model_id": "00000000-0000-4000-8000-000000000099",
+ "created": "2026-11-10T00:00:00Z",
+ "producer": {
+  "name": "herschel",
+  "version": "0.0.1.dev0"
+ },
+ "axis": {
+  "unit": "nm",
+  "values": {
+   "dtype": "f8",
+   "shape": [
+    4
+   ],
+   "data": "AAAAAABAj0AAAAAAAFCPQAAAAAAAYI9AAAAAAABwj0A="
+  },
+  "match_tolerance": 2e-06
+ },
+ "steps": [
+  {
+   "type": "msc",
+   "n_in": 4,
+   "n_out": 4,
+   "reference": {
+    "dtype": "f8",
+    "shape": [
+     4
+    ],
+    "data": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEA="
+   }
+  }
+ ],
+ "model": {
+  "type": "pca",
+  "algorithm": "svd",
+  "n_components": 1,
+  "n_calibration": 5,
+  "x_mean": {
+   "dtype": "f8",
+   "shape": [
+    4
+   ],
+   "data": "AAAAAAAAkLwAAAAAAADwPwAAAAAAAABAAAAAAAAACEA="
+  },
+  "rotations": {
+   "dtype": "f8",
+   "shape": [
+    4,
+    1
+   ],
+   "data": "qnpInGCI3z9PoY95rdjrPwAAAAAAAAAAAAAAAAAAAAA="
+  },
+  "loadings": {
+   "dtype": "f8",
+   "shape": [
+    4,
+    1
+   ],
+   "data": "qnpInGCI3z9PoY95rdjrPwAAAAAAAAAAAAAAAAAAAAA="
+  },
+  "score_variance": {
+   "dtype": "f8",
+   "shape": [
+    1
+   ],
+   "data": "0dHZhnKpWTk="
+  }
+ },
+ "limits": {
+  "t2": [
+   {
+    "confidence": 0.95,
+    "method": "f-new-observation",
+    "value": 9.250376906612143
+   },
+   {
+    "confidence": 0.99,
+    "method": "f-new-observation",
+    "value": 25.437227501269554
+   }
+  ],
+  "q": [
+   {
+    "confidence": 0.95,
+    "method": "jackson-mudholkar",
+    "value": 6.748685277759307e-33
+   },
+   {
+    "confidence": 0.99,
+    "method": "jackson-mudholkar",
+    "value": 1.1862319539431836e-32
+   }
+  ],
+  "parameters": {
+   "n_calibration": 5,
+   "n_components": 1,
+   "theta": [
+    1.8012038017172754e-33,
+    3.244335135320766e-66,
+    5.843708779784695e-99
+   ],
+   "q_mean": 1.44096304137382e-33,
+   "q_variance": 1.4953811873493175e-66
+  }
+ },
+ "metadata": {},
+ "extensions": {}
+}

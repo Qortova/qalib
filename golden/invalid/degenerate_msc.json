@@ -1,0 +1,17 @@
+{
+ "spectra": {
+  "dtype": "f8",
+  "shape": [
+   1,
+   4
+  ],
+  "data": "AAAAAAAA8D8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8D8="
+ },
+ "axis": {
+  "dtype": "f8",
+  "shape": [
+   4
+  ],
+  "data": "AAAAAABAj0AAAAAAAFCPQAAAAAAAYI9AAAAAAABwj0A="
+ }
+}

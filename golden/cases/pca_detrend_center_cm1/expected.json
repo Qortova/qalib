@@ -1,0 +1,53 @@
+{
+ "predictions": null,
+ "classes": null,
+ "scores": {
+  "dtype": "f8",
+  "shape": [
+   12,
+   4
+  ],
+  "data": "N9Tpk8bE0j/1zRciv7HJP/f6xpffyPK/pxBBIH6A0r9y8QQTVFDuv55RMEGAgeQ/AEmRDeKG6j8dN7tlXkrgPyDDTGwA3Ny/wOvGVbgqx7+h8rsR04YCQMz5IFz9jMg/VW1rMnjXzz/56tE8bBXxvyijlfYf2bu/QuLF1iWe+79U0gH8bPTyP0gRB1P9ePm/xpfGAjNO2z9AnRi0TSyuPyCtYdla2ve/qNSY6nBX/z+Z6AaU9ELwPwGPy7cIe9E/Cvtf8qJV0b/u09OVPHX5vwovvOMitO0/ZIenrvFA0T+taL0CEqHwPxACaZ23FO4/7wCt3G9b4D9usQyn2S3gv/YdTmV9b/U/ITtroa4OAcCohGHzqJiqP8w1NacmV+M/1GGd1Qdr9T9OPLw/BR7WP5Jj0QQHS92/nBAYR6vwzb9eMt/7vQvAvxFfc1FGydw/efznY8oZ479LWqbjsu7Uv9XDf/W92fS/jJQJJ3IMBMCENDQ/g1bkPzzgeGNK5qm/"
+ },
+ "t2": {
+  "dtype": "f8",
+  "shape": [
+   12
+  ],
+  "data": "KH8IX32wAkB2EpyBXisJQCeOvtzSER5A9mNP+lNwLkCN1n/fJs4LQPZRppVdsRpAkmCsvfUkDkAuOpWINtUIQBY66cuw+xtASZoJDPWh/j9KsT7CTMXyP/7Y/QfwCR1A"
+ },
+ "q": {
+  "dtype": "f8",
+  "shape": [
+   12
+  ],
+  "data": "QKMj+UGwOz8ckVq+zeo8P6OO7vu/1j4/ZFQ2LKXdFT+qNu3/nEA8P2olTPtBUmg/8jSFQogvOj/2RDUv4Bw9P8lK/XynSkA/H20jMhDaPT/QY7jGWqs8P1lxRJyes0U/"
+ },
+ "leverage": {
+  "dtype": "f8",
+  "shape": [
+   12
+  ],
+  "data": "Znx9O3GKpT+CQVY6WMqqP5367V1pj7s/dcC8QF9Cyj+8DQUIAe2sP5l1s1EX07g/XL5ZRx3Srj9CnxkZjISqP+Djmzmy3rk/mAxnlePOoj8ZIpt9swGcP/qRCmehubo/"
+ },
+ "t2_limit": [
+  {
+   "confidence": 0.95,
+   "value": 10.491199640091411
+  },
+  {
+   "confidence": 0.99,
+   "value": 15.056678903259291
+  }
+ ],
+ "q_limit": [
+  {
+   "confidence": 0.95,
+   "value": 0.00055049239673638
+  },
+  {
+   "confidence": 0.99,
+   "value": 0.0006224110620887758
+  }
+ ]
+}

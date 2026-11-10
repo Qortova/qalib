@@ -1,0 +1,61 @@
+name: CI
+
+# Manual only: run it from the Actions tab or with `gh workflow run ci.yml`.
+on:
+  workflow_dispatch:
+
+jobs:
+  python:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m ruff check src tests tools
+      - run: python -m pytest
+
+  runtime-numpy-only:
+    name: Python runtime with NumPy only
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy pytest
+      - name: Golden files through the runtime, without SciPy or scikit-learn
+        working-directory: python
+        run: |
+          PYTHONPATH=src python -c "import sys, herschel.runtime; assert 'scipy' not in sys.modules and 'sklearn' not in sys.modules"
+          PYTHONPATH=src python -m pytest tests/test_golden.py -p no:cacheprovider
+
+  dotnet:
+    name: C# runtime on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # windows also runs the netstandard2.0 build on .NET Framework 4.8
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        working-directory: dotnet
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet test Herschel.sln --configuration Release
+      - name: Cross-runtime discrepancy report
+        run: dotnet test Herschel.sln --configuration Release --no-build --filter DiscrepancyReport --logger "console;verbosity=detailed"

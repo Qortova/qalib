@@ -1,0 +1,60 @@
+{
+ "predictions": {
+  "dtype": "f8",
+  "shape": [
+   12,
+   3
+  ],
+  "data": "jgvVJK9dEEAMWvBydVgQQIUN9hiJbh5ARUrTu6NQFUDiyqE+wJkhQLLWLWg2YQpAQEXOJ7sCG0C3mp82RNENQKxS03V06R1AbCbkgDpYJ0B76zVnhaogQBYUHJmQGCJAxqI5Zi7Q8D/TLY87/bApQPCvSBazXglAaFKTI/o7CEADxE+Tb+UjQAdxYOf9ARhAGtcyStEXCED0gDSrMv4mQIrJjsBvXPw/cKrwdPb7/z+KmMW/xIgCQHvmPW1OsBpAN35w9NDkCUD4+5ibJjAVQDjUQs1Jnh5Au+9aBBGqCkA2MgPuxH8eQAWTVpEZzhFAiBbKwY/hFED1RI9zRDQRQKLOLUIwexxAG30CqU41FUDG7M8clNsSQAdbQySw0AFA"
+ },
+ "classes": null,
+ "scores": {
+  "dtype": "f8",
+  "shape": [
+   12,
+   5
+  ],
+  "data": "AYpwTZQopz8ALkzx3AiZvyaq5O4SHrc/3Yux12GltD+gKpKx1eSDvwog4w1jSca/EOTqohxosL+UHU3m/TadPyZ7NCBAVaq/bH9Y7gV8pz/cFXGeuW2ZPz3eOZKm0aw/cqBCXkyXvz+0hsLUkNx0v4jpBArTbKa/WCQmnozImr/b9X9iV7ukP8gJGg/bR4Y/yEllvVL8iT/dEL6dZtDkvwAcsfUA8tC/Tztg0RlZ0L/wqI0VklZpP8gYJIHKask/nBelEliNpT+zUg04qIbIvwzSnNfNs8S/bSbmjf+3xT+DGbQeCoHAPyHBtRuqZbU/uSG32l70xb/IBQWAHZbNv0iUCJcB/cO/FpxT12/My7/AhgkzjdWjv1p/6J9z8Mc/diHsOiH3tL9qUukkSQa7v6uF8Jurdbm/iA0Qbfliob+yE6l9qymaP9pftzBdH7+/3Y05e6V8vz+gtkue1sPEv8xeHWddjLY/oFD70fWXtL8KxC6jAWS+v4jBVenQfmi/5DcdTvo2q79gfiTYMHamP4Cowj7rH7A/jBYo/VgEkr9KPGjajG+RP6XJHI4W2KC/AA/koYdvu782t90R5tt0P93VCSaXMJs/KPht+TAQx78jvCkygRy4v7jw81LYAKa/"
+ },
+ "t2": {
+  "dtype": "f8",
+  "shape": [
+   12
+  ],
+  "data": "okHO00r99T+mXS/mdkUJQKEhgbp0ffo/Gax/GmzQQEBfPaz/rOUrQGuM7eigNiJAWoMylMahKECHEeXjFS8UQMFnJGDKbBRAwTp03w0BAEApBGS+hKj1P1hpAYfxwAtA"
+ },
+ "q": {
+  "dtype": "f8",
+  "shape": [
+   12
+  ],
+  "data": "lDeKKKEAwj9AzYBEAzXVP96dwIywOrk/npCd1Q2ugkD/k23sXSjTPwOdTE/ueVBAZKh6rtCf0j9K1G7ECmrDP4/7QXmLVcg/AKkiM6bzwD+/AF00bDa8P5WVgTCyEsE/"
+ },
+ "leverage": {
+  "dtype": "f8",
+  "shape": [
+   12
+  ],
+  "data": "y5OKRD2dnj+i3xQxfN+qPxlavqFRIaE/q4Ugxw0L3D/t+1jqQjPIP+emilnrWsA/z/OElhOOxT+6e6V9MY2zPy2hu6Quv7M/IMCDUohdoz/4vzfVj1ieP0Bkm7ZN4qw/"
+ },
+ "t2_limit": [
+  {
+   "confidence": 0.95,
+   "value": 12.459789654698504
+  },
+  {
+   "confidence": 0.99,
+   "value": 17.445953867023473
+  }
+ ],
+ "q_limit": [
+  {
+   "confidence": 0.95,
+   "value": 0.192662251061314
+  },
+  {
+   "confidence": 0.99,
+   "value": 0.23079792197168972
+  }
+ ]
+}

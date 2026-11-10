@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "herschel"
+dynamic = ["version"]
+description = "Open chemometrics for spectroscopy: PCA, PLS and their diagnostics, with an open model file that runs in Python and C#."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "scikit-learn>=1.6",
+]
+# Licence metadata is added once the licence is chosen.
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.hatch.version]
+path = "src/herschel/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/herschel"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "RUF"]
+# Greek letters and superscripts are deliberate in a scientific library's docstrings.
+ignore = ["RUF001", "RUF002", "RUF003"]

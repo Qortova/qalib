@@ -1,0 +1,166 @@
+{
+ "format_version": "1.0",
+ "tolerance": {
+  "rtol": 1e-09,
+  "atol_relative": 1e-12
+ },
+ "cases": [
+  {
+   "name": "pls1_sg_snv_region",
+   "model": "cases/pls1_sg_snv_region/model.herschel",
+   "input": "cases/pls1_sg_snv_region/input.json",
+   "expected": "cases/pls1_sg_snv_region/expected.json"
+  },
+  {
+   "name": "pls2_msc_autoscale_simpls",
+   "model": "cases/pls2_msc_autoscale_simpls/model.herschel",
+   "input": "cases/pls2_msc_autoscale_simpls/input.json",
+   "expected": "cases/pls2_msc_autoscale_simpls/expected.json"
+  },
+  {
+   "name": "pca_detrend_center_cm1",
+   "model": "cases/pca_detrend_center_cm1/model.herschel",
+   "input": "cases/pca_detrend_center_cm1/input.json",
+   "expected": "cases/pca_detrend_center_cm1/expected.json"
+  },
+  {
+   "name": "pcr_sg_mirror_truncate",
+   "model": "cases/pcr_sg_mirror_truncate/model.herschel",
+   "input": "cases/pcr_sg_mirror_truncate/input.json",
+   "expected": "cases/pcr_sg_mirror_truncate/expected.json"
+  },
+  {
+   "name": "plsda_three_classes",
+   "model": "cases/plsda_three_classes/model.herschel",
+   "input": "cases/plsda_three_classes/input.json",
+   "expected": "cases/plsda_three_classes/expected.json"
+  },
+  {
+   "name": "pls_all_steps",
+   "model": "cases/pls_all_steps/model.herschel",
+   "input": "cases/pls_all_steps/input.json",
+   "expected": "cases/pls_all_steps/expected.json"
+  }
+ ],
+ "valid_files": [
+  {
+   "file": "invalid/minor_version_extra_members.herschel",
+   "why": "newer minor version and unknown top-level and metadata members must be accepted"
+  },
+  {
+   "file": "invalid/msc_reference.herschel",
+   "why": "valid; used by degenerate_msc.json"
+  }
+ ],
+ "invalid_files": [
+  {
+   "file": "invalid/hash_mismatch.herschel",
+   "code": "HASH_MISMATCH",
+   "why": "one bit of an array changed"
+  },
+  {
+   "file": "invalid/crlf.herschel",
+   "code": "HASH_MISMATCH",
+   "why": "line endings converted to CRLF"
+  },
+  {
+   "file": "invalid/bom.herschel",
+   "code": "MALFORMED",
+   "why": "UTF-8 byte-order mark"
+  },
+  {
+   "file": "invalid/bad_prefix.herschel",
+   "code": "MALFORMED",
+   "why": "space after the colon in the prefix"
+  },
+  {
+   "file": "invalid/truncated.herschel",
+   "code": "HASH_MISMATCH",
+   "why": "file cut short"
+  },
+  {
+   "file": "invalid/version_2.herschel",
+   "code": "UNSUPPORTED_VERSION",
+   "why": "major version 2"
+  },
+  {
+   "file": "invalid/unknown_step.herschel",
+   "code": "UNKNOWN_TYPE",
+   "why": "step type 'wavelet'"
+  },
+  {
+   "file": "invalid/unknown_model.herschel",
+   "code": "UNKNOWN_TYPE",
+   "why": "model type 'svm'"
+  },
+  {
+   "file": "invalid/unknown_member.herschel",
+   "code": "UNKNOWN_MEMBER",
+   "why": "model member 'offset'"
+  },
+  {
+   "file": "invalid/bad_shape.herschel",
+   "code": "MALFORMED",
+   "why": "rotations shape disagrees with data"
+  },
+  {
+   "file": "invalid/bad_chain.herschel",
+   "code": "MALFORMED",
+   "why": "a step's n_in breaks the chain"
+  },
+  {
+   "file": "invalid/nan_literal.herschel",
+   "code": "MALFORMED",
+   "why": "NaN in the JSON"
+  },
+  {
+   "file": "invalid/bad_base64_length.herschel",
+   "code": "MALFORMED",
+   "why": "array data too short"
+  }
+ ],
+ "invalid_inputs": [
+  {
+   "model": "cases/pls1_sg_snv_region/model.herschel",
+   "input": "invalid/axis_shifted.json",
+   "check_axis": true,
+   "code": "AXIS_MISMATCH",
+   "why": "axis shifted by 0.01 nm"
+  },
+  {
+   "model": "cases/pls1_sg_snv_region/model.herschel",
+   "input": "invalid/axis_missing.json",
+   "check_axis": true,
+   "code": "AXIS_MISMATCH",
+   "why": "no axis and the check not turned off"
+  },
+  {
+   "model": "cases/pls1_sg_snv_region/model.herschel",
+   "input": "invalid/short_spectra.json",
+   "check_axis": true,
+   "code": "SHAPE_MISMATCH",
+   "why": "one point short"
+  },
+  {
+   "model": "cases/pls1_sg_snv_region/model.herschel",
+   "input": "invalid/nan_input.json",
+   "check_axis": true,
+   "code": "NON_FINITE_INPUT",
+   "why": "a NaN value"
+  },
+  {
+   "model": "cases/pls1_sg_snv_region/model.herschel",
+   "input": "invalid/inf_input.json",
+   "check_axis": false,
+   "code": "NON_FINITE_INPUT",
+   "why": "an infinite value"
+  },
+  {
+   "model": "invalid/msc_reference.herschel",
+   "input": "invalid/degenerate_msc.json",
+   "check_axis": true,
+   "code": "DEGENERATE_SPECTRUM",
+   "why": "a non-constant spectrum with MSC slope exactly 0"
+  }
+ ]
+}
