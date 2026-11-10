@@ -116,6 +116,9 @@ For new or calibration spectra, after the pipeline's preprocessing and the model
   two named limits: one for new spectra (`f-new-observation`, Tracy, Young & Mason 1992), which
   model files store and runtimes report, and one for the calibration samples
   (`beta-calibration`), used in training diagnostics.
+- **Cross-validated limits** (option, decision C-18): `SpectralPipeline(limits_cv=splitter)` also
+  fits limits from the T² and Q of cross-validated spectra, stored as a second limit set. The
+  theoretical limits stay the default; `diagnose(X, limits="cross-validated")` uses the other.
 - **Leverage** [C-12], **VIP** (Wold et al. 1993; Chong & Jun 2005) [C-16], explained variance per
   component for X and Y.
 - **Reduced statistics** `T²/T²_lim` and `Q/Q_lim`, and the boolean flags `> 1`.

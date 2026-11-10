@@ -8,7 +8,7 @@ namespace Herschel.Runtime
     public sealed class ApplyResult
     {
         internal ApplyResult(double[][]? predictions, string[]? classes, double[][] scores, double[] t2, double[] q,
-            double[] leverage, IReadOnlyList<ConfidenceLimit> t2Limits, IReadOnlyList<ConfidenceLimit> qLimits)
+            double[] leverage, IReadOnlyList<LimitSet> limitSets)
         {
             Predictions = predictions;
             Classes = classes;
@@ -16,8 +16,7 @@ namespace Herschel.Runtime
             T2 = t2;
             Q = q;
             Leverage = leverage;
-            T2Limits = t2Limits;
-            QLimits = qLimits;
+            LimitSets = limitSets;
         }
 
         /// <summary>
@@ -41,11 +40,25 @@ namespace Herschel.Runtime
         /// <summary>Leverage per spectrum.</summary>
         public IReadOnlyList<double> Leverage { get; }
 
-        /// <summary>The model's T² limits.</summary>
-        public IReadOnlyList<ConfidenceLimit> T2Limits { get; }
+        /// <summary>The model's limit sets; the first is the default.</summary>
+        public IReadOnlyList<LimitSet> LimitSets { get; }
 
-        /// <summary>The model's Q limits.</summary>
-        public IReadOnlyList<ConfidenceLimit> QLimits { get; }
+        /// <summary>The default set's T² limits.</summary>
+        public IReadOnlyList<ConfidenceLimit> T2Limits => LimitSets[0].T2Limits;
+
+        /// <summary>The default set's Q limits.</summary>
+        public IReadOnlyList<ConfidenceLimit> QLimits => LimitSets[0].QLimits;
+
+        private LimitSet Set(string? limits)
+        {
+            if (limits == null) return LimitSets[0];
+            foreach (var s in LimitSets)
+            {
+                if (s.Name == limits) return s;
+            }
+
+            throw new ArgumentException($"The model has no limit set '{limits}'.", nameof(limits));
+        }
 
         private static double LimitAt(IReadOnlyList<ConfidenceLimit> limits, double? confidence)
         {
@@ -55,28 +68,28 @@ namespace Herschel.Runtime
                 if (l.Confidence == confidence.Value) return l.Value;
             }
 
-            throw new ArgumentException($"The model has no limit at confidence {confidence}.", nameof(confidence));
+            throw new ArgumentException($"The limit set has no limit at confidence {confidence}.", nameof(confidence));
         }
 
-        /// <summary>T² divided by its limit; the lowest stored confidence level by default.</summary>
-        public double[] T2Reduced(double? confidence = null)
+        /// <summary>T² divided by its limit: the lowest confidence level and the default set unless given.</summary>
+        public double[] T2Reduced(double? confidence = null, string? limits = null)
         {
-            double lim = LimitAt(T2Limits, confidence);
+            double lim = LimitAt(Set(limits).T2Limits, confidence);
             return T2.Select(v => v / lim).ToArray();
         }
 
-        /// <summary>Q divided by its limit; the lowest stored confidence level by default.</summary>
-        public double[] QReduced(double? confidence = null)
+        /// <summary>Q divided by its limit: the lowest confidence level and the default set unless given.</summary>
+        public double[] QReduced(double? confidence = null, string? limits = null)
         {
-            double lim = LimitAt(QLimits, confidence);
+            double lim = LimitAt(Set(limits).QLimits, confidence);
             return Q.Select(v => lim > 0 ? v / lim : (v > 0 ? double.PositiveInfinity : 0.0)).ToArray();
         }
 
         /// <summary>True where T² or Q exceeds its limit.</summary>
-        public bool[] IsOutlier(double? confidence = null)
+        public bool[] IsOutlier(double? confidence = null, string? limits = null)
         {
-            var t = T2Reduced(confidence);
-            var q = QReduced(confidence);
+            var t = T2Reduced(confidence, limits);
+            var q = QReduced(confidence, limits);
             return t.Select((v, i) => v > 1 || q[i] > 1).ToArray();
         }
     }

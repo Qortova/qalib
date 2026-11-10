@@ -130,15 +130,30 @@ For a preprocessed spectrum `x` (length p):
 ## 7. Limits
 
 ```json
-{"t2": [{"confidence": 0.95, "method": "f-new-observation", "value": 12.3}, ...],
- "q":  [{"confidence": 0.95, "method": "jackson-mudholkar", "value": 0.0042}, ...],
+{"sets": [
+   {"name": "theoretical",
+    "t2": [{"confidence": 0.95, "method": "f-new-observation", "value": 12.3}, ...],
+    "q":  [{"confidence": 0.95, "method": "jackson-mudholkar", "value": 0.0042}, ...],
+    "notes": ""},
+   {"name": "cross-validated",
+    "t2": [{"confidence": 0.95, "method": "cv-order-statistic", "value": 13.1}, ...],
+    "q":  [{"confidence": 0.95, "method": "cv-order-statistic", "value": 0.0061}, ...],
+    "notes": "172 cross-validated values from ContiguousBlocks(n_splits=10); ..."}],
  "parameters": {"n_calibration": 172, "n_components": 7, "theta": [θ1, θ2, θ3],
                 "q_mean": 0.0021, "q_variance": 1.1e-6}}
 ```
 
-`t2` and `q` each list at least one confidence level, in increasing order, with the same levels in
-both. `method` names the formula (see the theory pages). `parameters` lets authoring software
-recompute limits at other levels; runtimes do not need it.
+- `sets` lists one or more named limit sets. Names are non-empty and unique. **The first set is
+  the default**, the one a runtime reports unless the caller names another.
+- In each set, `t2` and `q` each list at least one confidence level, in increasing order, with
+  the same levels in both.
+- `method` names the formula (see the theory pages). `notes` is free text describing how the set
+  was made; runtimes do not interpret it.
+- Herschel writes a `theoretical` set, from distribution formulas, and, when asked, a
+  `cross-validated` set, from order statistics of cross-validated T² and Q values (decision C-18).
+  Runtimes treat every set the same way.
+- `parameters` lets authoring software recompute the theoretical limits at other levels;
+  runtimes do not need it.
 
 ## 8. Metadata
 
@@ -166,7 +181,8 @@ Given spectra `X` (n × p0) and, normally, their axis:
    the axis check off explicitly.
 4. Apply the steps in order, then the model (§6).
 5. Return, per spectrum: the predictions (or the class and `ŷ` for `plsda`), the scores, T², Q,
-   leverage and the limits of §7.
+   leverage and the limits of §7. The default limit set comes first; the others are available
+   by name.
 
 ## 11. Errors
 

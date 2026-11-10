@@ -69,5 +69,30 @@
    "confidence": 0.99,
    "value": 0.004713787525926928
   }
+ ],
+ "limit_sets": [
+  {
+   "name": "theoretical",
+   "t2": [
+    {
+     "confidence": 0.95,
+     "value": 12.459789654698504
+    },
+    {
+     "confidence": 0.99,
+     "value": 17.445953867023473
+    }
+   ],
+   "q": [
+    {
+     "confidence": 0.95,
+     "value": 0.003990276456105916
+    },
+    {
+     "confidence": 0.99,
+     "value": 0.004713787525926928
+    }
+   ]
+  }
  ]
 }

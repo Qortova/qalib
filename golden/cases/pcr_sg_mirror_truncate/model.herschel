@@ -1,4 +1,4 @@
-{"sha256":"dd44bcfbc54e54b008f8b3ed6eaf96d35f99faf90de5d79ad7ae03e0f5b7bbd9",
+{"sha256":"8bbc8aedd712ece0d9cb2b6f3036a091b050d692c58ad046cf90890b67e6b9af",
  "format": "herschel-model",
  "format_version": "1.0",
  "model_id": "00000000-0000-4000-8000-000000000004",
@@ -141,28 +141,34 @@
   ]
  },
  "limits": {
-  "t2": [
+  "sets": [
    {
-    "confidence": 0.95,
-    "method": "f-new-observation",
-    "value": 10.491199640091411
-   },
-   {
-    "confidence": 0.99,
-    "method": "f-new-observation",
-    "value": 15.056678903259291
-   }
-  ],
-  "q": [
-   {
-    "confidence": 0.95,
-    "method": "jackson-mudholkar",
-    "value": 1.2485465819189359e-07
-   },
-   {
-    "confidence": 0.99,
-    "method": "jackson-mudholkar",
-    "value": 1.4956666712531957e-07
+    "name": "theoretical",
+    "t2": [
+     {
+      "confidence": 0.95,
+      "method": "f-new-observation",
+      "value": 10.491199640091411
+     },
+     {
+      "confidence": 0.99,
+      "method": "f-new-observation",
+      "value": 15.056678903259291
+     }
+    ],
+    "q": [
+     {
+      "confidence": 0.95,
+      "method": "jackson-mudholkar",
+      "value": 1.2485465819189359e-07
+     },
+     {
+      "confidence": 0.99,
+      "method": "jackson-mudholkar",
+      "value": 1.4956666712531957e-07
+     }
+    ],
+    "notes": ""
    }
   ],
   "parameters": {

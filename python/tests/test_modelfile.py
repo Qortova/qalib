@@ -215,3 +215,54 @@ def test_degenerate_msc_spectrum():
     m = loads(hs.dumps_model(pipe))
     assert code_of(lambda: m.apply([[1.0, -1.0, -1.0, 1.0]], check_axis=False)) == \
         "DEGENERATE_SPECTRUM"
+
+
+# ---------------------------------------------------------------- cross-validated limits
+
+
+def test_cv_limit_is_the_conformal_order_statistic():
+    from herschel.diagnostics import cv_limit
+
+    v = np.arange(1.0, 20.0)  # 19 values: k = ceil(0.95 * 20) = 19
+    assert cv_limit(v[::-1], 0.95) == 19.0
+    assert cv_limit(np.arange(1.0, 40.0), 0.95) == 38.0  # k = ceil(0.95 * 40) = 38
+    with pytest.warns(UserWarning, match="too few"):
+        assert cv_limit(np.arange(1.0, 11.0), 0.95) == 10.0
+
+
+def test_cv_limits_fit_store_and_round_trip():
+    from herschel.diagnostics import cv_limit
+    from herschel.validation import ContiguousBlocks
+
+    X, y = data()
+    pipe = hs.SpectralPipeline([("snv", SNV())], model=PLS(3), axis=WL,
+                               limits_cv=ContiguousBlocks(5)).fit(X, y)
+    assert pipe.cv_t2_.shape == (50,) and pipe.cv_q_.shape == (50,)
+    assert pipe.cv_q_limit_[0.95] == cv_limit(pipe.cv_q_, 0.95)
+    # Each cross-validated value comes from a model fitted without that spectrum.
+    for train, test in ContiguousBlocks(5).split(X):
+        fold = hs.SpectralPipeline([("snv", SNV())], model=PLS(3), axis=WL).fit(X[train], y[train])
+        close(pipe.cv_q_[test], fold.diagnose(X[test]).q)
+        break
+    d = pipe.diagnose(X[:5], limits="cross-validated")
+    assert d.limits == "cross-validated" and d.q_limit == pipe.cv_q_limit_
+    m = loads(hs.dumps_model(pipe))
+    assert list(m.limit_sets) == ["theoretical", "cross-validated"]
+    assert m.default_limits == "theoretical" and m.q_limit == pipe.q_limit_
+    r = m.apply(X[:5], axis=WL)
+    assert r.limit_sets["cross-validated"]["q"] == pipe.cv_q_limit_
+    assert (r.outlier(limits="cross-validated") == d.outlier).all()
+
+
+@pytest.mark.filterwarnings("ignore::UserWarning")
+def test_cv_limits_hold_their_coverage_on_gaussian_data():
+    from herschel.validation import ContiguousBlocks
+
+    rng = np.random.default_rng(3)
+    sd = np.array([5.0, 3.0, 1.0, 0.5, 0.4, 0.3, 0.2, 0.1])
+    exceed, reps = 0, 200
+    for _ in range(reps):
+        X = rng.normal(size=(41, 8)) * sd
+        pipe = hs.SpectralPipeline(model=PCA(2), limits_cv=ContiguousBlocks(10)).fit(X[:40])
+        exceed += pipe.diagnose(X[40:], limits="cross-validated").q[0] > pipe.cv_q_limit_[0.95]
+    assert exceed / reps < 0.09  # nominal 5 %; a conformal limit is conservative

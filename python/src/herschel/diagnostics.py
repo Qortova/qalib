@@ -10,6 +10,9 @@ Box GEP (1954) Some theorems on quadratic forms applied in the study of analysis
 problems, I. Ann Math Stat 25:290-302.
 Nomikos P, MacGregor JF (1995) Multivariate SPC charts for monitoring batch processes.
 Technometrics 37:41-59.
+Vovk V, Gammerman A, Shafer G (2005) Algorithmic Learning in a Random World. Springer.
+Lei J, G'Sell M, Rinaldo A, Tibshirani RJ, Wasserman L (2018) Distribution-free predictive
+inference for regression. J Am Stat Assoc 113:1094-1111.
 """
 
 from __future__ import annotations
@@ -119,3 +122,29 @@ def q_limit(residual_eigenvalues=None, q_calibration=None, confidence: float = 0
         g, h = v / (2.0 * m), 2.0 * m * m / v
         return float(g * stats.chi2.ppf(c, h)), method
     raise ValueError(f"Unknown Q limit method {method!r}; expected one of {Q_METHODS}.")
+
+
+CV_METHOD = "cv-order-statistic"
+
+
+def cv_limit(values, confidence: float = 0.95) -> float:
+    """Limit from cross-validated T² or Q values (decision C-18).
+
+    With N values, the limit is the k-th smallest, ``k = ceil(confidence · (N + 1))``. For
+    exchangeable data this order statistic exceeds a new value with probability at least
+    ``confidence`` (the split-conformal rule: Vovk, Gammerman & Shafer 2005; Lei et al. 2018).
+    Cross-validation makes it approximate, because each value comes from a slightly different
+    model. When k > N there are too few values for that confidence: the largest is used, with a
+    warning.
+    """
+    c = _check_confidence(confidence)
+    v = np.sort(np.asarray(values, dtype=np.float64).ravel())
+    if v.size == 0 or not np.all(np.isfinite(v)):
+        raise ValueError("cv_limit needs finite cross-validated values.")
+    k = int(np.ceil(c * (v.size + 1)))
+    if k > v.size:
+        warnings.warn(f"{v.size} cross-validated values are too few for a {c:g} limit (it needs "
+                      f"{int(np.ceil(c / (1 - c)))}); using the largest value.", UserWarning,
+                      stacklevel=2)
+        k = v.size
+    return float(v[k - 1])

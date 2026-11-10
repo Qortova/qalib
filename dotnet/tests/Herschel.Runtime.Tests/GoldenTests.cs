@@ -104,6 +104,22 @@ namespace Herschel.Runtime.Tests
             Assert.Equal(t2Limits.Select(l => l.Get("value")!.Number), r.T2Limits.Select(l => l.Value));
             var qLimits = expected.Get("q_limit")!.Items!;
             Assert.Equal(qLimits.Select(l => l.Get("value")!.Number), r.QLimits.Select(l => l.Value));
+
+            var sets = expected.Get("limit_sets")!.Items!;
+            Assert.Equal(sets.Select(s => s.Get("name")!.Text!), r.LimitSets.Select(s => s.Name));
+            for (int i = 0; i < sets.Count; i++)
+            {
+                Assert.Equal(sets[i].Get("t2")!.Items!.Select(l => l.Get("value")!.Number), r.LimitSets[i].T2Limits.Select(l => l.Value));
+                Assert.Equal(sets[i].Get("q")!.Items!.Select(l => l.Get("value")!.Number), r.LimitSets[i].QLimits.Select(l => l.Value));
+                Assert.Equal(sets[i].Get("t2")!.Items!.Select(l => l.Get("confidence")!.Number), r.LimitSets[i].T2Limits.Select(l => l.Confidence));
+            }
+
+            if (r.LimitSets.Count > 1)
+            {
+                var byName = r.IsOutlier(limits: r.LimitSets[1].Name);
+                Assert.Equal(r.Q.Count, byName.Length);
+                Assert.Throws<ArgumentException>(() => r.IsOutlier(limits: "no-such-set"));
+            }
         }
 
         [Theory]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
@@ -11,7 +12,7 @@ from sklearn.utils.metaestimators import available_if
 from sklearn.utils.validation import check_is_fitted, validate_data
 
 from ._axis import Axis, as_axis
-from .diagnostics import q_limit
+from .diagnostics import CV_METHOD, cv_limit, q_limit
 from .models import PLS
 
 
@@ -19,9 +20,10 @@ from .models import PLS
 class Diagnostics:
     """Diagnostics of a set of spectra against a fitted pipeline.
 
-    ``t2_limit`` and ``q_limit`` map each confidence level to its limit; ``t2_reduced`` and
-    ``q_reduced`` are T²/limit and Q/limit at the first (lowest) confidence level, and
-    ``outlier`` is True where either exceeds 1.
+    ``t2_limit`` and ``q_limit`` map each confidence level to its limit, from the limit set
+    named in ``limits`` ("theoretical" or "cross-validated"). ``t2_reduced`` and ``q_reduced``
+    are T²/limit and Q/limit at the first (lowest) confidence level, and ``outlier`` is True where
+    either exceeds 1.
     """
 
     scores: np.ndarray
@@ -32,6 +34,7 @@ class Diagnostics:
     q_limit: dict
     t2_method: str
     q_method: str
+    limits: str = "theoretical"
 
     @property
     def confidence(self) -> float:
@@ -81,6 +84,10 @@ class SpectralPipeline(BaseEstimator):
         T² limit for new spectra (decision C-9).
     q_method : str, default="jackson-mudholkar"
         Q limit (decision C-10).
+    limits_cv : cross-validation splitter, default=None
+        If given, a second set of limits is fitted from cross-validated T² and Q values: each
+        spectrum's values come from a pipeline fitted without it, and each limit is an order
+        statistic of them (decision C-18). The theoretical limits stay the default.
 
     Parameters of the steps and the model are set with ``<step name>__<param>`` and
     ``model__<param>``, as in scikit-learn.
@@ -93,18 +100,23 @@ class SpectralPipeline(BaseEstimator):
     axis_ : Axis
         The input axis; ``model_axis_`` is the axis the model sees after the steps.
     t2_limit_, q_limit_ : dict
-        Limits per confidence level; ``q_method_`` gives the Q method actually used per level
-        (decision D-013).
+        Theoretical limits per confidence level; ``q_method_`` gives the Q method actually used
+        per level (decision D-013).
+    cv_t2_, cv_q_ : ndarray or None
+        Cross-validated T² and Q values, when ``limits_cv`` is set.
+    cv_t2_limit_, cv_q_limit_ : dict or None
+        The cross-validated limits per confidence level.
     """
 
     def __init__(self, steps=(), model=None, axis=None, confidence=(0.95, 0.99),
-                 t2_method="f-new-observation", q_method="jackson-mudholkar"):
+                 t2_method="f-new-observation", q_method="jackson-mudholkar", limits_cv=None):
         self.steps = steps
         self.model = model
         self.axis = axis
         self.confidence = confidence
         self.t2_method = t2_method
         self.q_method = q_method
+        self.limits_cv = limits_cv
 
     # ------------------------------------------------------------------ parameters
 
@@ -169,11 +181,13 @@ class SpectralPipeline(BaseEstimator):
         if bad:
             raise ValueError(f"Invalid step names {bad}: 'model' and '__' are reserved.")
 
-    def fit(self, X, y=None):
+    def fit(self, X, y=None, groups=None):
+        """Fit the steps, the model and its limits; ``groups`` reaches ``limits_cv`` only."""
         self._check_steps()
         X = validate_data(self, X, reset=True, dtype=np.float64)
         if y is not None:
             y = np.asarray(y)
+        X0 = X
         ax = as_axis(self.axis, X.shape[1])
         self.axis_ = ax
         fitted = []
@@ -207,7 +221,26 @@ class SpectralPipeline(BaseEstimator):
             self.q_limit_[c], self.q_method_[c] = q_limit(
                 model.residual_eigenvalues_, model.q_calibration_, c, self.q_method
             )
+        self.cv_t2_ = self.cv_q_ = self.cv_t2_limit_ = self.cv_q_limit_ = None
+        if self.limits_cv is not None:
+            self._fit_cv_limits(X0, y, groups, levels)
         return self
+
+    def _fit_cv_limits(self, X, y, groups, levels):
+        inner = clone(self).set_params(limits_cv=None)
+        t2, q = [], []
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UserWarning)  # the final fit has already warned
+            for train, test in self.limits_cv.split(X, y, groups):
+                fold = clone(inner).fit(X[train], None if y is None else y[train])
+                d = fold.diagnose(X[test])
+                t2.append(d.t2)
+                q.append(d.q)
+        self.cv_t2_ = np.concatenate(t2)
+        self.cv_q_ = np.concatenate(q)
+        self.cv_t2_limit_ = {c: cv_limit(self.cv_t2_, c) for c in levels}
+        self.cv_q_limit_ = {c: cv_limit(self.cv_q_, c) for c in levels}
+        self.limits_cv_description_ = repr(self.limits_cv)
 
     def _preprocess(self, X):
         check_is_fitted(self)
@@ -261,14 +294,28 @@ class SpectralPipeline(BaseEstimator):
         Xp = self._preprocess(X)
         return self.model_.scores(Xp)
 
-    def diagnose(self, X) -> Diagnostics:
-        """Scores, T², Q, leverage and limits for new spectra."""
+    def diagnose(self, X, limits: str = "theoretical") -> Diagnostics:
+        """Scores, T², Q, leverage and limits for new spectra.
+
+        ``limits`` chooses the limit set: "theoretical" (the default) or "cross-validated"
+        (needs ``limits_cv``).
+        """
         Xp = self._preprocess(X)
         m = self.model_
+        if limits == "theoretical":
+            t2_lim, q_lim = dict(self.t2_limit_), dict(self.q_limit_)
+            t2_method, q_method = self.t2_method, self.q_method_[min(self.q_method_)]
+        elif limits == "cross-validated":
+            if self.cv_t2_limit_ is None:
+                raise ValueError("No cross-validated limits: fit with limits_cv set.")
+            t2_lim, q_lim = dict(self.cv_t2_limit_), dict(self.cv_q_limit_)
+            t2_method = q_method = CV_METHOD
+        else:
+            raise ValueError(f"limits must be 'theoretical' or 'cross-validated'; got {limits!r}.")
         return Diagnostics(
             scores=m.scores(Xp), t2=m.hotelling_t2(Xp), q=m.q_residuals(Xp),
-            leverage=m.leverage(Xp), t2_limit=dict(self.t2_limit_), q_limit=dict(self.q_limit_),
-            t2_method=self.t2_method, q_method=self.q_method_[min(self.q_method_)],
+            leverage=m.leverage(Xp), t2_limit=t2_lim, q_limit=q_lim,
+            t2_method=t2_method, q_method=q_method, limits=limits,
         )
 
     def diagnose_calibration(self) -> Diagnostics:

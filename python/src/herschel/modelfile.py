@@ -11,6 +11,7 @@ from sklearn.utils.validation import check_is_fitted
 
 from . import __version__
 from ._format import DIGEST_END, DIGEST_START, FORMAT, FORMAT_VERSION, encode_array, seal
+from .diagnostics import CV_METHOD
 from .models import PCA, PCR, PLS, PLSDA
 from .pipeline import SpectralPipeline
 from .preprocessing import MSC, SNV, Autoscale, Detrend, MeanCenter, RegionSelect, SavitzkyGolay
@@ -71,6 +72,29 @@ def _model(m, responses) -> dict:
     raise TypeError(f"{type(m).__name__} cannot be saved in a model file.")
 
 
+def _limit_sets(pipeline, levels) -> list:
+    sets = [{
+        "name": "theoretical",
+        "t2": [{"confidence": c, "method": pipeline.t2_method,
+                "value": float(pipeline.t2_limit_[c])} for c in levels],
+        "q": [{"confidence": c, "method": pipeline.q_method_[c],
+               "value": float(pipeline.q_limit_[c])} for c in levels],
+        "notes": "",
+    }]
+    if getattr(pipeline, "cv_t2_limit_", None) is not None:
+        n = int(pipeline.cv_t2_.size)
+        sets.append({
+            "name": "cross-validated",
+            "t2": [{"confidence": c, "method": CV_METHOD,
+                    "value": float(pipeline.cv_t2_limit_[c])} for c in levels],
+            "q": [{"confidence": c, "method": CV_METHOD,
+                   "value": float(pipeline.cv_q_limit_[c])} for c in levels],
+            "notes": (f"{n} cross-validated values from {pipeline.limits_cv_description_}; each "
+                      "limit is the ceil(c(N+1))-th smallest"),
+        })
+    return sets
+
+
 def dumps_model(pipeline: SpectralPipeline, *, metadata: dict | None = None,
                 match_tolerance: float | None = None, model_id: str | None = None,
                 created: str | None = None) -> bytes:
@@ -117,10 +141,7 @@ def dumps_model(pipeline: SpectralPipeline, *, metadata: dict | None = None,
         "steps": steps,
         "model": _model(model, names),
         "limits": {
-            "t2": [{"confidence": c, "method": pipeline.t2_method,
-                    "value": float(pipeline.t2_limit_[c])} for c in levels],
-            "q": [{"confidence": c, "method": pipeline.q_method_[c],
-                   "value": float(pipeline.q_limit_[c])} for c in levels],
+            "sets": _limit_sets(pipeline, levels),
             "parameters": {
                 "n_calibration": int(model.n_calibration_),
                 "n_components": int(model.x_rotations_.shape[1]),

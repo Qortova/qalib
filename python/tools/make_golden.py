@@ -30,6 +30,7 @@ from herschel.preprocessing import (
     SavitzkyGolay,
 )
 from herschel.runtime import loads
+from herschel.validation import ContiguousBlocks, LeaveOneOut
 
 CREATED = "2026-11-10T00:00:00Z"
 NM = np.arange(1100.0, 1500.0, 2.0)  # 200 points
@@ -62,14 +63,15 @@ def case_defs():
                                                 "responses": [{"name": "analyte", "unit": "%"}]},
             steps=[("sg", SavitzkyGolay(15, 2, 1)), ("snv", SNV()),
                    ("region", RegionSelect([(1150, 1250), (1300, 1420)]))],
-            model=PLS(6)),
+            model=PLS(6), limits_cv=ContiguousBlocks(8)),
         "pls2_msc_autoscale_simpls": dict(
             axis=hs.Axis(NM), resp=3, metadata={"name": "PLS2 (SIMPLS), MSC, autoscaling"},
             steps=[("msc", MSC()), ("scale", Autoscale())],
             model=PLS(5, algorithm="simpls", scale_y=True)),
         "pca_detrend_center_cm1": dict(
             axis=hs.Axis(CM1, "cm-1"), resp=0, metadata={"name": "PCA, detrend, cm-1 axis"},
-            steps=[("detrend", Detrend(2)), ("centre", MeanCenter())], model=PCA(4)),
+            steps=[("detrend", Detrend(2)), ("centre", MeanCenter())], model=PCA(4),
+            limits_cv=LeaveOneOut()),
         "pcr_sg_mirror_truncate": dict(
             axis=hs.Axis(NM), resp=1, metadata={"name": "PCR, SG mirror and truncate"},
             steps=[("sg", SavitzkyGolay(11, 3, 2, edges="mirror", delta="axis")),
@@ -90,7 +92,8 @@ def case_defs():
 def build(name, d, seed):
     X, Y = spectra(d["axis"].values, 80, max(d["resp"], 1) if d["resp"] != "classes" else 1,
                    seed)
-    pipe = hs.SpectralPipeline(d["steps"], model=d["model"], axis=d["axis"])
+    pipe = hs.SpectralPipeline(d["steps"], model=d["model"], axis=d["axis"],
+                               limits_cv=d.get("limits_cv"))
     if d["resp"] == 0:
         pipe.fit(X)
     elif d["resp"] == "classes":
@@ -117,6 +120,10 @@ def expected(model, X, axis):
         "scores": enc(r.scores), "t2": enc(r.t2), "q": enc(r.q), "leverage": enc(r.leverage),
         "t2_limit": [{"confidence": c, "value": v} for c, v in sorted(r.t2_limit.items())],
         "q_limit": [{"confidence": c, "value": v} for c, v in sorted(r.q_limit.items())],
+        "limit_sets": [{"name": name,
+                        "t2": [{"confidence": c, "value": v} for c, v in sorted(st["t2"].items())],
+                        "q": [{"confidence": c, "value": v} for c, v in sorted(st["q"].items())]}
+                       for name, st in r.limit_sets.items()],
     }
 
 
@@ -194,12 +201,22 @@ def main():
     doc["steps"][2]["n_in"] = 3
     bad_file("bad_chain.herschel", seal(doc), "MALFORMED", "a step's n_in breaks the chain")
     doc = body(good)
-    doc["limits"]["t2"][0]["value"] = 123456.0
+    doc["limits"]["sets"][0]["t2"][0]["value"] = 123456.0
     text = seal(doc).replace(b"123456.0", b"NaN")
     bad_file("nan_literal.herschel", reseal_raw(text), "MALFORMED", "NaN in the JSON")
     doc = body(good)
     doc["model"]["x_mean"]["data"] = doc["model"]["x_mean"]["data"][:-4]
     bad_file("bad_base64_length.herschel", seal(doc), "MALFORMED", "array data too short")
+    doc = body(good)
+    doc["limits"]["sets"][1]["name"] = "theoretical"
+    bad_file("duplicate_limit_set.herschel", seal(doc), "MALFORMED", "two limit sets share a name")
+    doc = body(good)
+    doc["limits"]["sets"] = []
+    bad_file("no_limit_sets.herschel", seal(doc), "MALFORMED", "no limit sets")
+    doc = body(good)
+    first = doc["limits"]["sets"][0]
+    doc["limits"] = {"t2": first["t2"], "q": first["q"], "parameters": doc["limits"]["parameters"]}
+    bad_file("flat_limits.herschel", seal(doc), "UNKNOWN_MEMBER", "limits without sets (old draft)")
 
     doc = body(good)
     doc["format_version"] = "1.4"

@@ -46,6 +46,10 @@ def test_case(case):
     else:
         agree(r.predictions, array(exp["predictions"]), tol)
     assert (None if r.classes is None else list(r.classes)) == exp["classes"]
+    sets = [{"name": n, "t2": [{"confidence": c, "value": v} for c, v in sorted(st["t2"].items())],
+             "q": [{"confidence": c, "value": v} for c, v in sorted(st["q"].items())]}
+            for n, st in r.limit_sets.items()]
+    assert sets == exp["limit_sets"]
     assert [[e["confidence"], e["value"]] for e in exp["t2_limit"]] == \
         [[c, v] for c, v in sorted(r.t2_limit.items())]
 

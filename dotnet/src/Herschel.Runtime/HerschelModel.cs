@@ -27,6 +27,30 @@ namespace Herschel.Runtime
         public double Value { get; }
     }
 
+    /// <summary>A named set of T² and Q limits (model-format spec §7).</summary>
+    public sealed class LimitSet
+    {
+        internal LimitSet(string name, IReadOnlyList<ConfidenceLimit> t2, IReadOnlyList<ConfidenceLimit> q, string notes)
+        {
+            Name = name;
+            T2Limits = t2;
+            QLimits = q;
+            Notes = notes;
+        }
+
+        /// <summary>The set's name, for example <c>theoretical</c> or <c>cross-validated</c>.</summary>
+        public string Name { get; }
+
+        /// <summary>T² limits, in increasing confidence.</summary>
+        public IReadOnlyList<ConfidenceLimit> T2Limits { get; }
+
+        /// <summary>Q limits, at the same confidence levels.</summary>
+        public IReadOnlyList<ConfidenceLimit> QLimits { get; }
+
+        /// <summary>Free text describing how the set was made.</summary>
+        public string Notes { get; }
+    }
+
     /// <summary>
     /// A verified, parsed Herschel model file. Immutable and safe to share between threads.
     /// Load one with <see cref="Load(string)"/>, then call <see cref="Apply(double[][], double[], bool)"/>.
@@ -163,13 +187,37 @@ namespace Herschel.Runtime
             }
 
             var limits = doc.Get("limits")!;
-            Format.Members(limits, "limits", "t2", "q", "parameters");
-            T2Limits = ParseLimits(limits.Get("t2"), "limits.t2");
-            QLimits = ParseLimits(limits.Get("q"), "limits.q");
-            if (!T2Limits.Select(l => l.Confidence).SequenceEqual(QLimits.Select(l => l.Confidence)))
+            Format.Members(limits, "limits", "sets", "parameters");
+            var sets = Format.List(limits.Get("sets"), "limits.sets");
+            if (sets.Count == 0)
             {
-                throw Format.Malformed("limits.t2 and limits.q must list the same levels.");
+                throw Format.Malformed("limits.sets must not be empty.");
             }
+
+            var parsed = new List<LimitSet>();
+            for (int i = 0; i < sets.Count; i++)
+            {
+                string sn = $"limits.sets[{i}]";
+                Format.Members(sets[i], sn, "name", "t2", "q", "notes");
+                string setName = Format.String(sets[i].Get("name"), sn + ".name");
+                if (setName.Length == 0 || parsed.Any(p => p.Name == setName))
+                {
+                    throw Format.Malformed($"{sn}.name must be non-empty and unique.");
+                }
+
+                var t2 = ParseLimits(sets[i].Get("t2"), sn + ".t2");
+                var q = ParseLimits(sets[i].Get("q"), sn + ".q");
+                if (!t2.Select(l => l.Confidence).SequenceEqual(q.Select(l => l.Confidence)))
+                {
+                    throw Format.Malformed($"{sn}: t2 and q must list the same levels.");
+                }
+
+                parsed.Add(new LimitSet(setName, t2, q, Format.String(sets[i].Get("notes"), sn + ".notes")));
+            }
+
+            LimitSets = parsed;
+            T2Limits = parsed[0].T2Limits;
+            QLimits = parsed[0].QLimits;
 
             if (limits.Get("parameters")!.Kind != JsonKind.Object)
             {
@@ -251,10 +299,13 @@ namespace Herschel.Runtime
         /// <summary>Class labels for PLS-DA models; null otherwise.</summary>
         public IReadOnlyList<string>? Classes { get; }
 
-        /// <summary>T² limits, in increasing confidence.</summary>
+        /// <summary>The model's limit sets (spec §7); the first is the default.</summary>
+        public IReadOnlyList<LimitSet> LimitSets { get; }
+
+        /// <summary>The default set's T² limits, in increasing confidence.</summary>
         public IReadOnlyList<ConfidenceLimit> T2Limits { get; }
 
-        /// <summary>Q limits, at the same confidence levels.</summary>
+        /// <summary>The default set's Q limits, at the same confidence levels.</summary>
         public IReadOnlyList<ConfidenceLimit> QLimits { get; }
 
         /// <summary>metadata.name, if present.</summary>
@@ -451,7 +502,7 @@ namespace Herschel.Runtime
                 }
             }
 
-            return new ApplyResult(predictions, classes, scores, t2, q, leverage, T2Limits, QLimits);
+            return new ApplyResult(predictions, classes, scores, t2, q, leverage, LimitSets);
         }
     }
 }

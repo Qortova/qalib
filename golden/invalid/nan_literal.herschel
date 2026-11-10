@@ -1,4 +1,4 @@
-{"sha256":"b0b35012ae7bddeaec2b498a2d4d27352fd1f7cbdb5711bddb94b13c6f19a1ad",
+{"sha256":"92367cb30dca6c1a846010b70488627fea2442a923960c40665efd5e516cca54",
  "format": "herschel-model",
  "format_version": "1.0",
  "model_id": "00000000-0000-4000-8000-000000000001",
@@ -129,28 +129,62 @@
   ]
  },
  "limits": {
-  "t2": [
+  "sets": [
    {
-    "confidence": 0.95,
-    "method": "f-new-observation",
-    "value": NaN
+    "name": "theoretical",
+    "t2": [
+     {
+      "confidence": 0.95,
+      "method": "f-new-observation",
+      "value": NaN
+     },
+     {
+      "confidence": 0.99,
+      "method": "f-new-observation",
+      "value": 19.81946826082488
+     }
+    ],
+    "q": [
+     {
+      "confidence": 0.95,
+      "method": "jackson-mudholkar",
+      "value": 0.003979568752391274
+     },
+     {
+      "confidence": 0.99,
+      "method": "jackson-mudholkar",
+      "value": 0.00511364334241847
+     }
+    ],
+    "notes": ""
    },
    {
-    "confidence": 0.99,
-    "method": "f-new-observation",
-    "value": 19.81946826082488
-   }
-  ],
-  "q": [
-   {
-    "confidence": 0.95,
-    "method": "jackson-mudholkar",
-    "value": 0.003979568752391274
-   },
-   {
-    "confidence": 0.99,
-    "method": "jackson-mudholkar",
-    "value": 0.00511364334241847
+    "name": "cross-validated",
+    "t2": [
+     {
+      "confidence": 0.95,
+      "method": "cv-order-statistic",
+      "value": 15.4248713538702
+     },
+     {
+      "confidence": 0.99,
+      "method": "cv-order-statistic",
+      "value": 17.888022202608486
+     }
+    ],
+    "q": [
+     {
+      "confidence": 0.95,
+      "method": "cv-order-statistic",
+      "value": 0.008141165963790529
+     },
+     {
+      "confidence": 0.99,
+      "method": "cv-order-statistic",
+      "value": 0.02115916974260757
+     }
+    ],
+    "notes": "80 cross-validated values from ContiguousBlocks(n_splits=8); each limit is the ceil(c(N+1))-th smallest"
    }
   ],
   "parameters": {

@@ -56,5 +56,53 @@
    "confidence": 0.99,
    "value": 0.00511364334241847
   }
+ ],
+ "limit_sets": [
+  {
+   "name": "theoretical",
+   "t2": [
+    {
+     "confidence": 0.95,
+     "value": 14.422563255274342
+    },
+    {
+     "confidence": 0.99,
+     "value": 19.81946826082488
+    }
+   ],
+   "q": [
+    {
+     "confidence": 0.95,
+     "value": 0.003979568752391274
+    },
+    {
+     "confidence": 0.99,
+     "value": 0.00511364334241847
+    }
+   ]
+  },
+  {
+   "name": "cross-validated",
+   "t2": [
+    {
+     "confidence": 0.95,
+     "value": 15.4248713538702
+    },
+    {
+     "confidence": 0.99,
+     "value": 17.888022202608486
+    }
+   ],
+   "q": [
+    {
+     "confidence": 0.95,
+     "value": 0.008141165963790529
+    },
+    {
+     "confidence": 0.99,
+     "value": 0.02115916974260757
+    }
+   ]
+  }
  ]
 }

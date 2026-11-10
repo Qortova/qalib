@@ -232,7 +232,8 @@ class Result:
 
     ``predictions`` is (n, m) for regression and, for PLS-DA, the predicted class indicators
     (n, k); ``classes`` holds the predicted labels for PLS-DA and is None otherwise. PCA models
-    have no predictions.
+    have no predictions. ``t2_limit`` and ``q_limit`` are the default limit set's;
+    ``limit_sets`` maps every set's name to its ``{"t2": {...}, "q": {...}}`` limits.
     """
 
     predictions: np.ndarray | None
@@ -243,23 +244,27 @@ class Result:
     leverage: np.ndarray
     t2_limit: dict
     q_limit: dict
+    limit_sets: dict
+    default_limits: str
 
-    def _level(self, confidence):
-        c = min(self.t2_limit) if confidence is None else confidence
-        if c not in self.t2_limit:
-            raise KeyError(f"No limits at confidence {c}; the model has {sorted(self.t2_limit)}.")
-        return c
+    def _limits(self, key, confidence, limits):
+        table = self.limit_sets[limits or self.default_limits][key]
+        c = min(table) if confidence is None else confidence
+        if c not in table:
+            raise KeyError(f"No limit at confidence {c}; the set has {sorted(table)}.")
+        return table[c]
 
-    def t2_reduced(self, confidence=None):
-        return self.t2 / self.t2_limit[self._level(confidence)]
+    def t2_reduced(self, confidence=None, limits=None):
+        """T² divided by its limit (lowest confidence and default set unless given)."""
+        return self.t2 / self._limits("t2", confidence, limits)
 
-    def q_reduced(self, confidence=None):
-        lim = self.q_limit[self._level(confidence)]
+    def q_reduced(self, confidence=None, limits=None):
+        lim = self._limits("q", confidence, limits)
         return self.q / lim if lim > 0 else np.where(self.q > 0, np.inf, 0.0)
 
-    def outlier(self, confidence=None):
-        """True where T² or Q exceeds its limit (at the lowest confidence level by default)."""
-        return (self.t2_reduced(confidence) > 1) | (self.q_reduced(confidence) > 1)
+    def outlier(self, confidence=None, limits=None):
+        """True where T² or Q exceeds its limit."""
+        return (self.t2_reduced(confidence, limits) > 1) | (self.q_reduced(confidence, limits) > 1)
 
 
 # ---------------------------------------------------------------------- the model
@@ -348,28 +353,44 @@ class Model:
                 self.responses = list(labels)
 
     def _parse_limits(self, lim):
-        _members(lim, "limits", ("t2", "q", "parameters"))
-        out = {}
-        for key in ("t2", "q"):
-            entries = lim[key]
-            if not isinstance(entries, list) or not entries:
-                raise ModelFileError("MALFORMED", f"limits.{key} must be a non-empty list.")
-            levels = {}
-            for j, e in enumerate(entries):
-                _members(e, f"limits.{key}[{j}]", ("confidence", "method", "value"))
-                c = _num(e["confidence"], f"limits.{key}[{j}].confidence")
-                if not 0 < c < 1 or (levels and c <= max(levels)):
-                    raise ModelFileError("MALFORMED", f"limits.{key} confidences must increase "
-                                                      "within (0, 1).")
-                _str(e["method"], f"limits.{key}[{j}].method")
-                levels[c] = (_num(e["value"], f"limits.{key}[{j}].value"), e["method"])
-            out[key] = levels
-        if set(out["t2"]) != set(out["q"]):
-            raise ModelFileError("MALFORMED", "limits.t2 and limits.q must list the same levels.")
-        self.t2_limit = {c: v for c, (v, _) in out["t2"].items()}
-        self.q_limit = {c: v for c, (v, _) in out["q"].items()}
-        self.t2_method = {c: mth for c, (_, mth) in out["t2"].items()}
-        self.q_method = {c: mth for c, (_, mth) in out["q"].items()}
+        _members(lim, "limits", ("sets", "parameters"))
+        sets = lim["sets"]
+        if not isinstance(sets, list) or not sets:
+            raise ModelFileError("MALFORMED", "limits.sets must be a non-empty list.")
+        self.limit_sets = {}
+        self.limit_methods = {}
+        self.limit_notes = {}
+        for i, st in enumerate(sets):
+            name = f"limits.sets[{i}]"
+            _members(st, name, ("name", "t2", "q", "notes"))
+            set_name = _str(st["name"], f"{name}.name")
+            if not set_name or set_name in self.limit_sets:
+                raise ModelFileError("MALFORMED", f"{name}.name must be non-empty and unique.")
+            out = {}
+            for key in ("t2", "q"):
+                entries = st[key]
+                if not isinstance(entries, list) or not entries:
+                    raise ModelFileError("MALFORMED", f"{name}.{key} must be a non-empty list.")
+                levels = {}
+                for j, e in enumerate(entries):
+                    en = f"{name}.{key}[{j}]"
+                    _members(e, en, ("confidence", "method", "value"))
+                    c = _num(e["confidence"], f"{en}.confidence")
+                    if not 0 < c < 1 or (levels and c <= max(levels)):
+                        raise ModelFileError("MALFORMED", f"{name}.{key} confidences must "
+                                                          "increase within (0, 1).")
+                    levels[c] = (_num(e["value"], f"{en}.value"), _str(e["method"], f"{en}.method"))
+                out[key] = levels
+            if set(out["t2"]) != set(out["q"]):
+                raise ModelFileError("MALFORMED", f"{name}: t2 and q must list the same levels.")
+            self.limit_sets[set_name] = {k: {c: v for c, (v, _) in out[k].items()}
+                                         for k in ("t2", "q")}
+            self.limit_methods[set_name] = {k: {c: mth for c, (_, mth) in out[k].items()}
+                                            for k in ("t2", "q")}
+            self.limit_notes[set_name] = _str(st["notes"], f"{name}.notes")
+        self.default_limits = _str(sets[0]["name"], "limits.sets[0].name")
+        self.t2_limit = dict(self.limit_sets[self.default_limits]["t2"])
+        self.q_limit = dict(self.limit_sets[self.default_limits]["q"])
         if not isinstance(lim["parameters"], dict):
             raise ModelFileError("MALFORMED", "limits.parameters must be an object.")
         self.limit_parameters = lim["parameters"]
@@ -420,7 +441,9 @@ class Model:
             pred = X @ self._B + self._b0
             if self.type == "plsda":
                 classes = np.asarray(self.classes, dtype=object)[np.argmax(pred, axis=1)]
-        return Result(pred, classes, T, t2, q, lev, dict(self.t2_limit), dict(self.q_limit))
+        sets = {k: {"t2": dict(v["t2"]), "q": dict(v["q"])} for k, v in self.limit_sets.items()}
+        return Result(pred, classes, T, t2, q, lev, dict(self.t2_limit), dict(self.q_limit),
+                      sets, self.default_limits)
 
 
 def loads(data: bytes) -> Model:

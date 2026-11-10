@@ -117,6 +117,21 @@
    "file": "invalid/bad_base64_length.herschel",
    "code": "MALFORMED",
    "why": "array data too short"
+  },
+  {
+   "file": "invalid/duplicate_limit_set.herschel",
+   "code": "MALFORMED",
+   "why": "two limit sets share a name"
+  },
+  {
+   "file": "invalid/no_limit_sets.herschel",
+   "code": "MALFORMED",
+   "why": "no limit sets"
+  },
+  {
+   "file": "invalid/flat_limits.herschel",
+   "code": "UNKNOWN_MEMBER",
+   "why": "limits without sets (old draft)"
   }
  ],
  "invalid_inputs": [
