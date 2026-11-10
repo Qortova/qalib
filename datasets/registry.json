@@ -31,6 +31,29 @@
    "redistributable": true,
    "attribution": "Keep the MIT copyright notice.",
    "citation": "Kucheryavskiy S (2020) mdatools - R package for chemometrics. Chemom Intell Lab Syst 198:103937."
+  },
+  {
+   "id": "mango",
+   "title": "Mango dry matter content, Vis-NIR, four seasons",
+   "source": "https://data.mendeley.com/datasets/46htwnp833 (version 6), file MangoDMC_NIR_Data_v3.csv",
+   "file": "mango/MangoDMC_NIR_Data_v3.csv",
+   "sha256": "1e0e450417ed96b47b3808556706afa84a2e6441a76e380a8b64b18d85fddee1",
+   "licence": "CC BY 4.0 (Creative Commons Attribution 4.0 International, http://creativecommons.org/licenses/by/4.0)",
+   "redistributable": true,
+   "attribution": "Give appropriate credit, link to the licence and indicate changes. The dataset asks users not to re-split it randomly (replicate scans) and to state any other split.",
+   "citation": "Anderson N et al. (2020) Achieving robustness across season, location and cultivar for a NIRS model for intact mango fruit dry matter content. Postharvest Biol Technol 168:111202. Data: Anderson N, Walsh K, Subedi P, Walsh J. Mango DMC and NIR spectra. Mendeley Data, v6, doi:10.17632/46htwnp833.6."
+  },
+  {
+   "id": "tobacco",
+   "title": "Tobacco leaf NIR: 13 chemical constituents and country of origin",
+   "source": "https://data.mendeley.com/datasets/9z7dgdtggk (version 2), files Raw-nir-spectra-data.xlsx and 13-Chemical-Components-data.xlsx only",
+   "file": "tobacco/Raw-nir-spectra-data.xlsx",
+   "sha256": "18c3898e3a4273572c62bc89366581127d7e253f041840432d8d21ce513f3d69",
+   "sha256_chemistry": "0fa720dcdb7e43d1f6c1453f3f2f31f5e6f38a5e18285a0a8c809e776b0cabee",
+   "licence": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
+   "redistributable": true,
+   "attribution": "Give appropriate credit, link to the licence and indicate changes. The dataset's .joblib model files are not used (they are executable pickles and not needed).",
+   "citation": "Chen H, Guo J, Wang H, Zhao L (2025) A near-infrared spectroscopy dataset for chemical composition prediction and origin identification of tobacco leaves. Mendeley Data, v2, doi:10.17632/9z7dgdtggk.2."
   }
  ]
 }

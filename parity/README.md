@@ -13,13 +13,16 @@ exact quantile, and leave-one-out coverage on the real spectra.
 
 Requirements:
 
-- the Python environment in `python/`;
+- the Python environment in `python/`, with the `parity` extra (`openpyxl`, for the tobacco
+  spreadsheets);
 - R 4.x with `pls` and `mdatools` from CRAN;
 - the datasets listed in `datasets/registry.json`, in `.cache/datasets/`, which is not committed.
 
 ```
 Rscript parity/r/export_datasets.R .cache/datasets      # gasoline and simdata, from the R packages
 curl -o .cache/datasets/tecator/tecator.txt https://lib.stat.cmu.edu/datasets/tecator
+# mango and tobacco: the files named in datasets/registry.json, from Mendeley Data
+# (data.mendeley.com/public-api/datasets/<id> lists each file's download_url)
 python/.venv/Scripts/python -I parity/run_parity.py      # writes parity/reports/
 ```
 
