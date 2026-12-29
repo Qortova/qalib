@@ -1,4 +1,4 @@
-{"sha256":"635c43ef32b7b8a6e778ab6fbd7b7a6404cfe694bd5dda4b517f5bddef6f4fae",
+{"sha256":"d252a4ed9e1779993f8dac1b46382214e61a447ce8884da34d272bac456c6914",
  "format": "herschel-model",
  "format_version": "1.0",
  "model_id": "00000000-0000-4000-8000-000000000003",
@@ -102,12 +102,12 @@
      {
       "confidence": 0.95,
       "method": "jackson-mudholkar",
-      "value": 0.00055049239673638
+      "value": 0.0005504923967363797
      },
      {
       "confidence": 0.99,
       "method": "jackson-mudholkar",
-      "value": 0.0006224110620887758
+      "value": 0.000622411062088776
      }
     ],
     "notes": ""
@@ -146,8 +146,8 @@
    "n_components": 4,
    "theta": [
     0.00041028343333809056,
-    3.136545365283175e-09,
-    2.8986525934377285e-14
+    3.1365453652831743e-09,
+    2.8986525934377254e-14
    ],
    "q_mean": 0.00040515489042136437,
    "q_variance": 1.7312069595915475e-09

@@ -183,6 +183,32 @@ class SpectralPipeline(BaseEstimator):
 
     def fit(self, X, y=None, groups=None):
         """Fit the steps, the model and its limits; ``groups`` reaches ``limits_cv`` only."""
+        X0, y = self._fit_steps_and_model(X, y)
+        model = self.model_
+        levels = self._levels()
+        self.t2_limit_ = {c: model.t2_limit(c, self.t2_method) for c in levels}
+        self.q_limit_, self.q_method_ = {}, {}
+        for c in levels:
+            self.q_limit_[c], self.q_method_[c] = q_limit(
+                model.residual_eigenvalues_, model.q_calibration_, c, self.q_method
+            )
+        self.cv_t2_ = self.cv_q_ = self.cv_t2_limit_ = self.cv_q_limit_ = None
+        if self.limits_cv is not None:
+            self._fit_cv_limits(X0, y, groups, levels)
+        return self
+
+    def _levels(self):
+        levels = tuple(sorted(float(c) for c in self.confidence))
+        if not levels:
+            raise ValueError("confidence needs at least one level.")
+        return levels
+
+    def _fit_fold(self, X, y=None):
+        """Fit for one cross-validation fold: the steps and the model, without any limits."""
+        self._fit_steps_and_model(X, y, fold=True)
+        return self
+
+    def _fit_steps_and_model(self, X, y, fold=False):
         self._check_steps()
         X = validate_data(self, X, reset=True, dtype=np.float64)
         if y is not None:
@@ -203,6 +229,8 @@ class SpectralPipeline(BaseEstimator):
         self.steps_ = fitted
         self.model_axis_ = ax
         model = clone(self.model) if self.model is not None else PLS()
+        if fold and hasattr(model, "_skip_residual_eigenvalues"):
+            model._skip_residual_eigenvalues = True
         if y is None and not hasattr(model, "transform"):
             raise ValueError(
                 f"{type(model).__name__} requires y to be passed, but the target y is None."
@@ -212,19 +240,7 @@ class SpectralPipeline(BaseEstimator):
         else:
             model.fit(X, y)
         self.model_ = model
-        levels = tuple(sorted(float(c) for c in self.confidence))
-        if not levels:
-            raise ValueError("confidence needs at least one level.")
-        self.t2_limit_ = {c: model.t2_limit(c, self.t2_method) for c in levels}
-        self.q_limit_, self.q_method_ = {}, {}
-        for c in levels:
-            self.q_limit_[c], self.q_method_[c] = q_limit(
-                model.residual_eigenvalues_, model.q_calibration_, c, self.q_method
-            )
-        self.cv_t2_ = self.cv_q_ = self.cv_t2_limit_ = self.cv_q_limit_ = None
-        if self.limits_cv is not None:
-            self._fit_cv_limits(X0, y, groups, levels)
-        return self
+        return X0, y
 
     def _fit_cv_limits(self, X, y, groups, levels):
         inner = clone(self).set_params(limits_cv=None)
@@ -232,10 +248,10 @@ class SpectralPipeline(BaseEstimator):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", UserWarning)  # the final fit has already warned
             for train, test in self.limits_cv.split(X, y, groups):
-                fold = clone(inner).fit(X[train], None if y is None else y[train])
-                d = fold.diagnose(X[test])
-                t2.append(d.t2)
-                q.append(d.q)
+                fold = clone(inner)._fit_fold(X[train], None if y is None else y[train])
+                Xp = fold._preprocess(X[test])
+                t2.append(fold.model_.hotelling_t2(Xp))
+                q.append(fold.model_.q_residuals(Xp))
         self.cv_t2_ = np.concatenate(t2)
         self.cv_q_ = np.concatenate(q)
         self.cv_t2_limit_ = {c: cv_limit(self.cv_t2_, c) for c in levels}

@@ -45,6 +45,26 @@ def check_n_components(estimator, n: int, p: int) -> int:
     return int(A)
 
 
+def rank_tolerance(n: int, p: int) -> float:
+    """Fraction of the size of X below which what is left of it is rounding error."""
+    return 10.0 * np.finfo(np.float64).eps * max(n, p)
+
+
+def rank_error(a: int) -> ValueError:
+    return ValueError(f"X has rank {a}; at most {a} components can be extracted.")
+
+
+def covariance_eigenvalues(E: np.ndarray) -> np.ndarray:
+    """Eigenvalues of E'E / (n - 1), largest first, from the smaller of E'E and EE'.
+
+    Much faster than the SVD of E. Squaring costs relative accuracy only in eigenvalues that are
+    negligible in the sums the Q limits use.
+    """
+    n, p = E.shape
+    G = E.T @ E if p <= n else E @ E.T
+    return np.clip(np.linalg.eigvalsh(G)[::-1], 0.0, None) / (n - 1)
+
+
 class LatentVariableMixin:
     """Scores, T², Q, leverage and limits for a fitted model.
 
@@ -52,13 +72,19 @@ class LatentVariableMixin:
     ``x_loadings_`` (P) and call ``_fit_diagnostics`` with the centred calibration data.
     """
 
-    def _fit_diagnostics(self, Xc: np.ndarray) -> None:
+    #: Set on a clone by cross-validation, which discards each fold's Q limits: leaves out
+    #: ``residual_eigenvalues_``, the slowest part of a fit.
+    _skip_residual_eigenvalues = False
+
+    def _fit_diagnostics(self, Xc: np.ndarray, residual_eigenvalues=None) -> None:
         n = Xc.shape[0]
         T = Xc @ self.x_rotations_
         self.score_variance_ = (T * T).sum(axis=0) / (n - 1)  # decision C-3
         E = Xc - T @ self.x_loadings_.T
-        sv = np.linalg.svd(E, compute_uv=False)
-        self.residual_eigenvalues_ = sv**2 / (n - 1)
+        if residual_eigenvalues is not None:
+            self.residual_eigenvalues_ = residual_eigenvalues
+        elif not self._skip_residual_eigenvalues:
+            self.residual_eigenvalues_ = covariance_eigenvalues(E)
         self.n_calibration_ = n
         self.t2_calibration_ = self._t2(T)
         self.q_calibration_ = (E * E).sum(axis=1)

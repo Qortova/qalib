@@ -50,10 +50,12 @@ def savgol_operators(window: int, polyorder: int, deriv: int, delta: float, edge
         ``out[p - h + i] = edge_right[i] @ x[p - window:]``.
     """
     h = (window - 1) // 2
-    u = np.arange(-h, h + 1, dtype=np.float64)
+    # Positions are scaled to [-1, 1]: in raw point numbers the columns span h**polyorder, and wide
+    # windows with high orders lose all accuracy.
+    u = np.arange(-h, h + 1, dtype=np.float64) / h
     J = np.vander(u, polyorder + 1, increasing=True)  # (window, polyorder+1)
     J_pinv = np.linalg.pinv(J)  # least-squares polynomial coefficients from the window values
-    scale = 1.0 / (delta**deriv)
+    scale = 1.0 / (delta * h) ** deriv
     kernel = scale * _derivative_row(0.0, polyorder, deriv) @ J_pinv
 
     if edges == "truncate":
@@ -64,8 +66,8 @@ def savgol_operators(window: int, polyorder: int, deriv: int, delta: float, edge
     right = np.zeros((h, window))
     if edges == "interp":
         for i in range(h):
-            left[i] = scale * _derivative_row(float(i - h), polyorder, deriv) @ J_pinv
-            right[i] = scale * _derivative_row(float(i + 1), polyorder, deriv) @ J_pinv
+            left[i] = scale * _derivative_row((i - h) / h, polyorder, deriv) @ J_pinv
+            right[i] = scale * _derivative_row((i + 1) / h, polyorder, deriv) @ J_pinv
     else:
         # Padding modes: apply the interior kernel to a padded window and fold the padded
         # positions back onto real points. Left edge output i uses positions i-h .. i+h.

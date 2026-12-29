@@ -16,7 +16,8 @@ $$
 \mathrm{VIP}_j = \sqrt{\, p\, \frac{\sum_{a=1}^{A} \mathrm{SSY}_a\, \tilde w_{ja}^2}{\sum_{a=1}^{A} \mathrm{SSY}_a} }
 $$
 
-By construction, $\sum_j \mathrm{VIP}_j^2 = p$.
+By construction, $\sum_j \mathrm{VIP}_j^2 = p$. If the model explains none of the responses' variance, VIP is
+undefined and `vip()` raises an error.
 
 ## Conventions
 

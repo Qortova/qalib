@@ -8,7 +8,7 @@ from sklearn.cross_decomposition import PLSRegression
 from sklearn.model_selection import KFold, cross_val_predict, cross_val_score
 
 import herschel as hs
-from herschel.models import PCA, PLS, PLSDA
+from herschel.models import PCA, PCR, PLS, PLSDA
 from herschel.preprocessing import MSC, SNV, RegionSelect, SavitzkyGolay
 from herschel.validation import (
     ContiguousBlocks,
@@ -207,3 +207,19 @@ def test_rmsec_and_sec_differ_only_by_their_divisor():
     assert_allclose(metrics.sec(y, yhat, 4), metrics.rmsec(y, yhat) * np.sqrt(n / (n - 5)))
     with pytest.raises(ValueError, match="n > A"):
         metrics.sec(y[:5], yhat[:5], 4)
+
+
+@pytest.mark.parametrize("model", [PLS(3), PCR(3), PCA(3), PLSDA(3)], ids=str)
+def test_a_fold_fit_gives_the_same_model_as_a_full_fit(model):
+    rng = np.random.default_rng(4)
+    X = rng.normal(size=(40, 4)) @ rng.normal(size=(4, 30)) + 0.05 * rng.normal(size=(40, 30))
+    y = np.repeat(["a", "b"], 20) if isinstance(model, PLSDA) else X[:, 0]
+    pipe = hs.SpectralPipeline([("snv", SNV())], model=model)
+    full, fold = clone(pipe).fit(X, y), clone(pipe)._fit_fold(X, y)
+    Xp = full.preprocess(X)
+    np.testing.assert_array_equal(fold.preprocess(X), Xp)
+    for name in ("scores", "hotelling_t2", "q_residuals"):
+        np.testing.assert_array_equal(getattr(fold.model_, name)(Xp),
+                                      getattr(full.model_, name)(Xp))
+    if not isinstance(model, PCA):
+        np.testing.assert_array_equal(fold.predict(X), full.predict(X))

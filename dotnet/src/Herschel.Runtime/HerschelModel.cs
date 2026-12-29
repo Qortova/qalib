@@ -112,6 +112,10 @@ namespace Herschel.Runtime
             }
 
             MatchTolerance = Format.Number(axis.Get("match_tolerance"), "axis.match_tolerance");
+            if (MatchTolerance < 0)
+            {
+                throw Format.Malformed("axis.match_tolerance must not be negative.");
+            }
 
             var steps = Format.List(doc.Get("steps"), "steps");
             int n = _axis.Length;

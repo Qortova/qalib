@@ -189,6 +189,9 @@ def main():
     doc["steps"][1]["type"] = "wavelet"
     bad_file("unknown_step.herschel", seal(doc), "UNKNOWN_TYPE", "step type 'wavelet'")
     doc = body(good)
+    doc["steps"][1]["type"] = 7
+    bad_file("type_not_a_string.herschel", seal(doc), "MALFORMED", "a step type that is a number")
+    doc = body(good)
     doc["model"]["type"] = "svm"
     bad_file("unknown_model.herschel", seal(doc), "UNKNOWN_TYPE", "model type 'svm'")
     doc = body(good)
@@ -217,6 +220,37 @@ def main():
     first = doc["limits"]["sets"][0]
     doc["limits"] = {"t2": first["t2"], "q": first["q"], "parameters": doc["limits"]["parameters"]}
     bad_file("flat_limits.herschel", seal(doc), "UNKNOWN_MEMBER", "limits without sets (old draft)")
+
+    def bad_text(fname, old, new, why):
+        text = good.replace(old, new, 1)
+        assert text != good
+        bad_file(fname, reseal_raw(text), "MALFORMED", why)
+
+    tol = b'"match_tolerance": '
+    ext = b'"extensions": {}'
+    bad_text("number_overflow.herschel", tol, tol + b"1e999, \"x\": ",
+             "a number beyond the largest double")
+    bad_text("integer_overflow.herschel", tol, tol + b"1" + b"0" * 5000 + b", \"x\": ",
+             "a 5001-digit integer")
+    bad_text("negative_tolerance.herschel", tol, tol + b"-", "negative match tolerance")
+    bad_text("n_calibration_too_large.herschel", b'"n_calibration": 80',
+             b'"n_calibration": 2147483648', "an integer above 2^31 - 1")
+    bad_text("shape_too_large.herschel", b'"shape": [\n', b'"shape": [\n1180591620717411303424,\n',
+             "an array dimension of 2^70")
+    bad_text("nested_too_deep.herschel", ext, b'"extensions": ' + b"[" * 65 + b"]" * 65,
+             "values nested more than 64 deep")
+    bad_text("nested_very_deep.herschel", ext, b'"extensions": ' + b"[" * 20000 + b"]" * 20000,
+             "nesting that would exhaust a recursive parser's stack")
+    bad_text("version_not_ascii.herschel", b'"format_version": "1.0"',
+             b'"format_version": "\\uff11.0"', "a full-width digit in the version")
+
+    doc = body(good)
+    doc["extensions"] = {"deep": 0}
+    for _ in range(62):
+        doc["extensions"] = {"deep": doc["extensions"]}
+    (inv / "nested_64_deep.herschel").write_bytes(seal(doc))
+    index["valid_files"].append({"file": "invalid/nested_64_deep.herschel",
+                                 "why": "a value exactly 64 levels deep must be accepted"})
 
     doc = body(good)
     doc["format_version"] = "1.4"

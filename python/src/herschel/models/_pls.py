@@ -29,6 +29,8 @@ from ._base import (
     LatentVariableMixin,
     check_n_components,
     flip_signs,
+    rank_error,
+    rank_tolerance,
 )
 
 #: Below this fraction of the initial X-Y covariance, none is considered left (decision D-012).
@@ -44,11 +46,11 @@ def _no_covariance_warning(a: int) -> None:
     )
 
 
-def _residual_direction(E: np.ndarray, a: int) -> np.ndarray:
-    """Dominant right singular vector of E, or an error if E has nothing left."""
+def _residual_direction(E: np.ndarray, a: int, size: float) -> np.ndarray:
+    """Dominant right singular vector of E, or an error if nothing is left of X (norm ``size``)."""
     _, s, Vt = np.linalg.svd(E, full_matrices=False)
-    if s.size == 0 or s[0] <= np.finfo(np.float64).eps * max(E.shape) * max(1.0, s[0]):
-        raise ValueError(f"X has rank {a}; at most {a} components can be extracted.")
+    if s.size == 0 or s[0] <= rank_tolerance(*E.shape) * size:
+        raise rank_error(a)
     return Vt[0].copy()
 
 
@@ -73,7 +75,7 @@ def nipals_pls(Xc: np.ndarray, Yc: np.ndarray, A: int):
             if not warned:
                 _no_covariance_warning(a)
                 warned = True
-            w = _residual_direction(E, a)
+            w = _residual_direction(E, a, np.linalg.norm(Xc))
             t = E @ w
             tt = t @ t
             pa = E.T @ t / tt
@@ -130,7 +132,7 @@ def simpls(Xc: np.ndarray, Yc: np.ndarray, A: int):
                 _no_covariance_warning(a)
                 warned = True
             Va = V[:, :a]
-            r = _residual_direction(Xc - (Xc @ Va) @ Va.T, a)
+            r = _residual_direction(Xc - (Xc @ Va) @ Va.T, a, np.linalg.norm(Xc))
         elif m == 1:
             r = S[:, 0].copy()
         else:
@@ -168,7 +170,7 @@ class _Regression(LatentVariableMixin, RegressorMixin, BaseEstimator):
         Y = y.reshape(-1, 1) if y.ndim == 1 else y
         return X, Y
 
-    def _finish(self, X, Y, Xc, Ys, T, P, R, Q, y_scale):
+    def _finish(self, X, Y, Xc, Ys, T, P, R, Q, y_scale, residual_eigenvalues=None):
         """Store coefficients and diagnostics; Ys is the centred (and scaled) Y."""
         self.x_scores_, self.x_loadings_, self.x_rotations_, self.y_loadings_ = T, P, R, Q
         B = R @ Q.T  # centred X -> centred, scaled Y
@@ -185,7 +187,7 @@ class _Regression(LatentVariableMixin, RegressorMixin, BaseEstimator):
         self.explained_variance_x_ratio_ = ssx_a / ssx if ssx > 0 else np.zeros_like(ssx_a)
         self.explained_variance_y_ratio_ = ssy_a / ssy if ssy > 0 else np.zeros_like(ssy_a)
         self.explained_variance_ = tt / (n - 1)
-        self._fit_diagnostics(Xc)
+        self._fit_diagnostics(Xc, residual_eigenvalues)
 
     def _fit_y_centring(self, Y):
         self.y_mean_ = Y.mean(axis=0) if self.center else np.zeros(Y.shape[1])
@@ -285,6 +287,8 @@ class PLS(_Regression):
         W = self.x_weights_ / np.linalg.norm(self.x_weights_, axis=0)
         T, Q = self.x_scores_, self.y_loadings_
         ssy = (T * T).sum(axis=0) * (Q * Q).sum(axis=0)
+        if not ssy.sum() > 0:
+            raise ValueError("VIP is undefined: the model explains none of the variance of y.")
         p = W.shape[0]
         return np.sqrt(p * (W * W) @ ssy / ssy.sum())
 
@@ -312,10 +316,10 @@ class PCR(_Regression):
         Xc = X - self.x_mean_
         Ys, y_scale = self._fit_y_centring(Y)
         U_, s, Vt = np.linalg.svd(Xc, full_matrices=False)
-        if s[A - 1] <= np.finfo(np.float64).eps * s[0] * max(n, p):
-            raise ValueError(f"PCR component {A} has zero variance; use fewer components.")
+        if s[A - 1] <= rank_tolerance(n, p) * s[0]:
+            raise rank_error(int(np.sum(s > rank_tolerance(n, p) * s[0])))
         T, P = U_[:, :A] * s[:A], Vt[:A].T.copy()
         flip_signs(P, T)
         Q = (Ys.T @ T) / (T * T).sum(axis=0)  # (m, A): least squares on orthogonal scores
-        self._finish(X, Y, Xc, Ys, T, P, P, Q, y_scale)
+        self._finish(X, Y, Xc, Ys, T, P, P, Q, y_scale, s[A:] ** 2 / (n - 1))
         return self

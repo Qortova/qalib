@@ -20,6 +20,8 @@ from ._base import (
     LatentVariableMixin,
     check_n_components,
     flip_signs,
+    rank_error,
+    rank_tolerance,
 )
 
 
@@ -29,7 +31,10 @@ def nipals_pca(Xc: np.ndarray, A: int):
     E = Xc.copy()
     T = np.zeros((n, A))
     P = np.zeros((p, A))
+    nothing_left = rank_tolerance(n, p) * np.linalg.norm(Xc)
     for a in range(A):
+        if np.linalg.norm(E) <= nothing_left:
+            raise rank_error(a)
         t = E[:, np.argmax((E * E).sum(axis=0))].copy()
         for _ in range(NIPALS_MAX_ITER):
             pa = E.T @ t
@@ -81,9 +86,13 @@ class PCA(LatentVariableMixin, TransformerMixin, BaseEstimator):
         A = check_n_components(self, n, p)
         self.x_mean_ = X.mean(axis=0) if self.center else np.zeros(p)
         Xc = X - self.x_mean_
+        residual_eigenvalues = None
         if self.algorithm == "svd":
             U, s, Vt = np.linalg.svd(Xc, full_matrices=False)
+            if s[A - 1] <= rank_tolerance(n, p) * s[0]:
+                raise rank_error(int(np.sum(s > rank_tolerance(n, p) * s[0])))
             T, P = U[:, :A] * s[:A], Vt[:A].T.copy()
+            residual_eigenvalues = s[A:] ** 2 / (n - 1)
         elif self.algorithm == "nipals":
             T, P = nipals_pca(Xc, A)
         else:
@@ -96,7 +105,7 @@ class PCA(LatentVariableMixin, TransformerMixin, BaseEstimator):
         ss = (T * T).sum(axis=0)
         self.explained_variance_ = ss / (n - 1)
         self.explained_variance_ratio_ = ss / total if total > 0 else np.zeros(A)
-        self._fit_diagnostics(Xc)
+        self._fit_diagnostics(Xc, residual_eigenvalues)
         return self
 
     def transform(self, X):

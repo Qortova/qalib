@@ -22,7 +22,9 @@ $$
 \mathrm{out}_i = \sum_{m=0}^{w-1} \kappa_m\, x_{i-h+m}, \quad h \le i < p - h
 $$
 
-where $e_d$ selects coefficient $d$ and $\delta$ is the point spacing (`delta`).
+where $e_d$ selects coefficient $d$ and $\delta$ is the point spacing (`delta`). Herschel computes the
+kernel with the positions scaled to $[-1, 1]$, which gives the same kernel and keeps it accurate for
+wide windows and high orders.
 
 **Edges.** The first and last $h$ points have no full window centred on them:
 
@@ -50,7 +52,8 @@ arithmetic.
 
 - Herschel agrees with SciPy's `savgol_filter`, run as a black box, to $10^{-9}$ for the
   `interp`, `mirror` and `nearest` modes, derivatives 0 to 3, several windows and spacings.
-- Polynomials up to the fitted degree are reproduced exactly, edges included.
+- Polynomials up to the fitted degree are reproduced exactly, edges included, up to window 201 and
+  order 8.
 - `truncate` equals the interior of `interp`, and derivatives per axis unit are correctly scaled.
 
 The golden files cover every edge mode in both runtimes.

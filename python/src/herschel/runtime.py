@@ -11,12 +11,22 @@ is tested against this one through the golden files.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
-from ._format import CONSTANT_TOL, FORMAT, FORMAT_MAJOR, ModelFileError, decode_array, verify
+from ._format import (
+    CONSTANT_TOL,
+    FORMAT,
+    FORMAT_MAJOR,
+    MAX_DEPTH,
+    MAX_INTEGER,
+    ModelFileError,
+    decode_array,
+    verify,
+)
 
 __all__ = ["Model", "ModelFileError", "Result", "load", "loads"]
 
@@ -30,6 +40,29 @@ TOP_LEVEL = {"sha256", "format", "format_version", "model_id", "created", "produ
 
 def _no_constants(name):
     raise ModelFileError("MALFORMED", f"{name} is not allowed in a model file.")
+
+
+def _parse_float(text):
+    v = float(text)
+    if not math.isfinite(v):
+        raise ModelFileError("MALFORMED", "A number is outside the range of a double.")
+    return v
+
+
+def _parse_int(text):
+    if len(text) > 300:  # near the largest double, and below Python's own limit on digits
+        _parse_float(text)
+    return int(text)
+
+
+def _check_depth(doc):
+    stack = [(doc, 0)]
+    while stack:
+        v, depth = stack.pop()
+        if depth > MAX_DEPTH:
+            raise ModelFileError("MALFORMED", f"Values are nested more than {MAX_DEPTH} deep.")
+        if isinstance(v, (dict, list)):
+            stack.extend((c, depth + 1) for c in (v.values() if isinstance(v, dict) else v))
 
 
 def _no_duplicates(pairs):
@@ -53,8 +86,9 @@ def _members(obj, name, required, optional=()):
 
 
 def _int(v, name, minimum=0):
-    if not isinstance(v, int) or isinstance(v, bool) or v < minimum:
-        raise ModelFileError("MALFORMED", f"{name} must be an integer >= {minimum}.")
+    if not isinstance(v, int) or isinstance(v, bool) or not minimum <= v <= MAX_INTEGER:
+        raise ModelFileError("MALFORMED", f"{name} must be an integer from {minimum} to "
+                                          f"{MAX_INTEGER}.")
     return v
 
 
@@ -92,7 +126,7 @@ def _parse_step(s, i, n_in):
     name = f"steps[{i}]"
     if not isinstance(s, dict) or "type" not in s:
         raise ModelFileError("MALFORMED", f"{name} must be an object with a type.")
-    t = s["type"]
+    t = _str(s["type"], f"{name}.type")
     common = ("type", "n_in", "n_out")
     if t == "center":
         _members(s, name, (*common, "mean"))
@@ -298,6 +332,8 @@ class Model:
             raise ModelFileError("MALFORMED", "axis.values must be strictly monotonic.")
         self.axis = values
         self.match_tolerance = _num(ax["match_tolerance"], "axis.match_tolerance")
+        if self.match_tolerance < 0:
+            raise ModelFileError("MALFORMED", "axis.match_tolerance must not be negative.")
 
         if not isinstance(doc["steps"], list):
             raise ModelFileError("MALFORMED", "steps must be an array.")
@@ -314,7 +350,7 @@ class Model:
     def _parse_model(self, m, p):
         if not isinstance(m, dict) or "type" not in m:
             raise ModelFileError("MALFORMED", "model must be an object with a type.")
-        t = m["type"]
+        t = _str(m["type"], "model.type")
         base = ("type", "algorithm", "n_components", "n_calibration", "x_mean", "rotations",
                 "loadings", "score_variance")
         if t == "pca":
@@ -454,18 +490,24 @@ def loads(data: bytes) -> Model:
     verify(data)
     try:
         doc = json.loads(data.decode("utf-8"), object_pairs_hook=_no_duplicates,
-                         parse_constant=_no_constants)
+                         parse_constant=_no_constants, parse_float=_parse_float,
+                         parse_int=_parse_int)
     except UnicodeDecodeError:
         raise ModelFileError("MALFORMED", "The file is not valid UTF-8.") from None
     except json.JSONDecodeError as e:
         raise ModelFileError("MALFORMED", f"Invalid JSON: {e}.") from None
+    except RecursionError:
+        raise ModelFileError(
+            "MALFORMED", f"Values are nested more than {MAX_DEPTH} deep."
+        ) from None
+    _check_depth(doc)
     if not isinstance(doc, dict):
         raise ModelFileError("MALFORMED", "The file is not a JSON object.")
     if doc.get("format") != FORMAT:
         raise ModelFileError("MALFORMED", f"format must be {FORMAT!r}.")
     version = doc.get("format_version")
     parts = version.split(".") if isinstance(version, str) else []
-    if len(parts) != 2 or not all(p.isdigit() for p in parts):
+    if len(parts) != 2 or not all(p.isascii() and p.isdigit() for p in parts):
         raise ModelFileError("MALFORMED", "format_version must be 'MAJOR.MINOR'.")
     if int(parts[0]) != FORMAT_MAJOR:
         raise ModelFileError("UNSUPPORTED_VERSION", f"Format {version} is not supported; this "

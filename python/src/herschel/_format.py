@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import math
 import re
 
 import numpy as np
@@ -21,6 +22,9 @@ DIGEST_START, DIGEST_END = len(PREFIX), len(PREFIX) + 64  # bytes 11..74
 #: max(|mean|, 1) (model-format spec §5, decision D-014). Far above rounding error, so runtimes
 #: that sum in different orders still agree on which spectra are constant.
 CONSTANT_TOL = 1e-10
+#: Limits on what a reader accepts (model-format spec §1), the same in every runtime.
+MAX_INTEGER = 2**31 - 1
+MAX_DEPTH = 64
 
 ERROR_CODES = (
     "MALFORMED",
@@ -60,7 +64,8 @@ def decode_array(obj, name: str) -> np.ndarray:
         raise ModelFileError("MALFORMED", f"{name} has dtype {obj['dtype']!r}; expected 'f8'.")
     shape = obj["shape"]
     if not isinstance(shape, list) or not all(
-        isinstance(d, int) and not isinstance(d, bool) and d >= 0 for d in shape
+        isinstance(d, int) and not isinstance(d, bool) and 0 <= d <= MAX_INTEGER
+        for d in shape
     ):
         raise ModelFileError("MALFORMED", f"{name} has an invalid shape.")
     if not isinstance(obj["data"], str):
@@ -69,7 +74,7 @@ def decode_array(obj, name: str) -> np.ndarray:
         raw = base64.b64decode(obj["data"].encode("ascii"), validate=True)
     except (ValueError, UnicodeEncodeError):
         raise ModelFileError("MALFORMED", f"{name} data is not valid base64.") from None
-    count = int(np.prod(shape, dtype=np.int64)) if shape else 1
+    count = math.prod(shape)
     if len(raw) != 8 * count:
         raise ModelFileError("MALFORMED", f"{name} holds {len(raw)} bytes for shape {shape}.")
     a = np.frombuffer(raw, dtype="<f8").astype(np.float64).reshape(shape)

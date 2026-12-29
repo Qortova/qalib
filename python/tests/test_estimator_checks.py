@@ -37,7 +37,8 @@ ESTIMATORS = [
     PLSDA(),
     PLSDA(algorithm="simpls"),
     SpectralPipeline(),
-    SpectralPipeline(steps=[("snv", SNV())], model=PLS(2)),
+    # One component: some checks use 2-column data, and SNV leaves those with rank 1.
+    SpectralPipeline(steps=[("snv", SNV())], model=PLS(1)),
     SpectralPipeline(steps=[("centre", MeanCenter())], model=PCA(2)),
     SpectralPipeline(model=PLSDA(2)),
 ]

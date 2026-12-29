@@ -141,10 +141,11 @@ def cv_limit(values, confidence: float = 0.95) -> float:
     v = np.sort(np.asarray(values, dtype=np.float64).ravel())
     if v.size == 0 or not np.all(np.isfinite(v)):
         raise ValueError("cv_limit needs finite cross-validated values.")
-    k = int(np.ceil(c * (v.size + 1)))
+    # Rounded first: 0.55 * 100 is 55.00000000000001 in floating point, and must give 55.
+    k = int(np.ceil(round(c * (v.size + 1), 9)))
     if k > v.size:
+        needed = int(np.ceil(round(c / (1 - c), 6)))
         warnings.warn(f"{v.size} cross-validated values are too few for a {c:g} limit (it needs "
-                      f"{int(np.ceil(c / (1 - c)))}); using the largest value.", UserWarning,
-                      stacklevel=2)
+                      f"{needed}); using the largest value.", UserWarning, stacklevel=2)
         k = v.size
     return float(v[k - 1])

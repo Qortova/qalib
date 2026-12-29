@@ -44,6 +44,10 @@
  ],
  "valid_files": [
   {
+   "file": "invalid/nested_64_deep.herschel",
+   "why": "a value exactly 64 levels deep must be accepted"
+  },
+  {
    "file": "invalid/minor_version_extra_members.herschel",
    "why": "newer minor version and unknown top-level and metadata members must be accepted"
   },
@@ -89,6 +93,11 @@
    "why": "step type 'wavelet'"
   },
   {
+   "file": "invalid/type_not_a_string.herschel",
+   "code": "MALFORMED",
+   "why": "a step type that is a number"
+  },
+  {
    "file": "invalid/unknown_model.herschel",
    "code": "UNKNOWN_TYPE",
    "why": "model type 'svm'"
@@ -132,6 +141,46 @@
    "file": "invalid/flat_limits.herschel",
    "code": "UNKNOWN_MEMBER",
    "why": "limits without sets (old draft)"
+  },
+  {
+   "file": "invalid/number_overflow.herschel",
+   "code": "MALFORMED",
+   "why": "a number beyond the largest double"
+  },
+  {
+   "file": "invalid/integer_overflow.herschel",
+   "code": "MALFORMED",
+   "why": "a 5001-digit integer"
+  },
+  {
+   "file": "invalid/negative_tolerance.herschel",
+   "code": "MALFORMED",
+   "why": "negative match tolerance"
+  },
+  {
+   "file": "invalid/n_calibration_too_large.herschel",
+   "code": "MALFORMED",
+   "why": "an integer above 2^31 - 1"
+  },
+  {
+   "file": "invalid/shape_too_large.herschel",
+   "code": "MALFORMED",
+   "why": "an array dimension of 2^70"
+  },
+  {
+   "file": "invalid/nested_too_deep.herschel",
+   "code": "MALFORMED",
+   "why": "values nested more than 64 deep"
+  },
+  {
+   "file": "invalid/nested_very_deep.herschel",
+   "code": "MALFORMED",
+   "why": "nesting that would exhaust a recursive parser's stack"
+  },
+  {
+   "file": "invalid/version_not_ascii.herschel",
+   "code": "MALFORMED",
+   "why": "a full-width digit in the version"
   }
  ],
  "invalid_inputs": [

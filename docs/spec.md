@@ -144,7 +144,7 @@ pipe.set_params(model__n_components=select_n_components(cv, rule="onesigma"))
 pipe.fit(X, y)
 
 y_hat = pipe.predict(X_new)
-d = pipe.diagnose(X_new)        # d.t2, d.q, d.t2_limit[0.95], d.q_limit[0.95], d.leverage, d.scores, d.flags
+d = pipe.diagnose(X_new)        # d.t2, d.q, d.t2_limit[0.95], d.q_limit[0.95], d.leverage, d.scores, d.outlier
 hs.save_model(pipe, "fat.herschel", metadata={"name": "Fat in meat", "responses": [{"name": "fat", "unit": "%"}]})
 
 m = hs.runtime.load("fat.herschel")   # verifies the hash; NumPy only

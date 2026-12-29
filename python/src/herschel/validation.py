@@ -190,7 +190,8 @@ def cross_validate_components(estimator, X, y, cv=None, max_components=None, gro
     fold_mse = np.empty((len(splits), A, Y.shape[1]))
     for f, (train, test) in enumerate(splits):
         r = f // per_rep
-        est = _set_components(clone(estimator), A).fit(X[train], y[train])
+        est = _set_components(clone(estimator), A)
+        getattr(est, "_fit_fold", est.fit)(X[train], y[train])  # a pipeline skips its limits
         pc = est.predict_components(X[test])
         pred[r, test] = pc
         pred0[r, test] = Y[train].mean(axis=0)

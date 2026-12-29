@@ -10,10 +10,11 @@ import warnings
 import numpy as np
 import pytest
 from numpy.testing import assert_allclose
+from sklearn.base import clone
 from sklearn.cross_decomposition import PLSRegression
 from sklearn.decomposition import PCA as SkPCA
 
-from herschel.diagnostics import q_limit, t2_limit
+from herschel.diagnostics import cv_limit, q_limit, t2_limit
 from herschel.models import PCA, PCR, PLS, PLSDA
 
 RNG = np.random.default_rng(1800)
@@ -235,3 +236,50 @@ def test_estimators_warn_only_when_expected():
         warnings.simplefilter("error")
         PLS(5).fit(X, y)
         PCA(5).fit(X)
+
+
+# ---------------------------------------------------------------- limits of the data
+
+
+@pytest.mark.parametrize("scale", [1e-9, 1.0, 1e9])
+@pytest.mark.parametrize("model", [PCA(5), PCA(5, algorithm="nipals"), PCR(5), PLS(5),
+                                   PLS(5, algorithm="simpls")], ids=str)
+def test_more_components_than_the_rank_is_an_error(model, scale):
+    # Component 4 of rank-3 data is rounding error: its T² would be meaningless.
+    rng = np.random.default_rng(0)
+    X = scale * rng.normal(size=(40, 3)) @ rng.normal(size=(3, 60))
+    y = X[:, 0] / scale + rng.normal(size=40)
+    model = clone(model)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UserWarning)
+        with pytest.raises(ValueError, match="rank 3"):
+            model.fit(X, y)
+        model.set_params(n_components=3).fit(X, y)
+
+
+@pytest.mark.parametrize("shape", [(60, 25), (25, 60)])
+@pytest.mark.parametrize("model", [PCA(3), PLS(3)], ids=str)
+def test_residual_eigenvalues_are_those_of_the_residual_covariance(model, shape):
+    X, y = regression_data(*shape)
+    model.fit(X, y)
+    Xc = X - X.mean(axis=0)
+    E = Xc - Xc @ model.x_rotations_ @ model.x_loadings_.T
+    sv = np.linalg.svd(E, compute_uv=False)
+    lam = sv**2 / (len(X) - 1)
+    k = len(model.residual_eigenvalues_)  # PCA leaves out the zeros of its own components
+    assert_allclose(model.residual_eigenvalues_, lam[:k], atol=1e-13 * lam[0])
+    assert np.all(lam[k:] < 1e-13 * lam[0])
+
+
+def test_vip_of_a_model_that_explains_nothing_is_an_error():
+    X, _ = regression_data()
+    with pytest.warns(UserWarning, match="no covariance"):
+        m = PLS(2).fit(X, np.full(len(X), 7.0))
+    with pytest.raises(ValueError, match="VIP is undefined"):
+        m.vip()
+
+
+@pytest.mark.parametrize(("confidence", "n", "k"), [(0.95, 19, 19), (0.95, 99, 95), (0.55, 99, 55),
+                                                    (0.99, 199, 198), (0.95, 100, 96)])
+def test_cv_limit_takes_the_exact_order_statistic(confidence, n, k):
+    assert cv_limit(np.arange(1, n + 1), confidence) == k

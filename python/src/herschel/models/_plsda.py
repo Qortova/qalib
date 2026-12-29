@@ -48,12 +48,15 @@ class PLSDA(LatentVariableMixin, ClassifierMixin, BaseEstimator):
             raise ValueError("PLS-DA needs at least 2 classes; y has only one class.")
         Y = np.zeros((y.shape[0], self.classes_.size))
         Y[np.arange(y.shape[0]), codes] = 1.0
-        self.pls_ = PLS(self.n_components, algorithm=self.algorithm, center=self.center).fit(X, Y)
+        self.pls_ = PLS(self.n_components, algorithm=self.algorithm, center=self.center)
+        self.pls_._skip_residual_eigenvalues = self._skip_residual_eigenvalues
+        self.pls_.fit(X, Y)
         for name in ("x_mean_", "x_rotations_", "x_loadings_", "x_scores_", "x_weights_",
                      "y_loadings_", "score_variance_", "residual_eigenvalues_",
                      "n_calibration_", "t2_calibration_", "q_calibration_",
                      "explained_variance_x_ratio_"):
-            setattr(self, name, getattr(self.pls_, name))
+            if hasattr(self.pls_, name):  # residual_eigenvalues_ is left out in CV folds
+                setattr(self, name, getattr(self.pls_, name))
         return self
 
     def decision_function(self, X):

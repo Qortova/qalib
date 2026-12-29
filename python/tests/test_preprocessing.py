@@ -19,6 +19,7 @@ from herschel.preprocessing import (
     RegionSelect,
     SavitzkyGolay,
 )
+from herschel.preprocessing._savgol import savgol_operators
 
 RNG = np.random.default_rng(20261110)
 
@@ -190,3 +191,23 @@ def test_region_select_decreasing_axis_and_overlaps():
 def test_region_select_empty_raises():
     with pytest.raises(ValueError, match="no points"):
         RegionSelect([(5000, 6000)]).fit(np.zeros((1, 10)), axis=np.arange(1000.0, 1010.0))
+
+
+@pytest.mark.parametrize(("window", "polyorder", "deriv"), [(15, 2, 2), (101, 6, 2), (101, 8, 2),
+                                                            (201, 8, 0), (201, 8, 1)])
+def test_savgol_kernel_is_accurate_for_wide_windows_and_high_orders(window, polyorder, deriv):
+    # Defining property, in exact integer arithmetic on the right-hand side: the kernel gives the
+    # derivative at 0 of every monomial u^i, i <= polyorder, exactly.
+    from math import factorial
+
+    kernel, left, right = savgol_operators(window, polyorder, deriv, 1.0, "interp")
+    h = window // 2
+    z = np.arange(-h, h + 1) / h
+    for i in range(polyorder + 1):
+        expected = factorial(deriv) / h**deriv if i == deriv else 0.0
+        assert abs(kernel @ z**i - expected) < 1e-12 / h**deriv
+        # The edge rows reproduce the same polynomial's derivative at the first and last points.
+        d = factorial(i) / factorial(i - deriv) / h**deriv if i >= deriv else 0.0
+        size = factorial(polyorder) / factorial(polyorder - deriv) / h**deriv
+        assert abs(left[0] @ z**i - d * (-1.0) ** (i - deriv)) < 1e-11 * size
+        assert abs(right[-1] @ z**i - d) < 1e-11 * size

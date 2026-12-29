@@ -24,7 +24,10 @@ linear-algebra solvers.
    scalar. The decoded length MUST be 8 × the product of `shape`. `dtype` is `"f8"` in format 1.0.
 3. Other numbers (settings, limits, tolerances) are JSON numbers. Integers are written without a
    fraction or exponent.
-4. `NaN` and infinities MUST NOT occur, in arrays or numbers.
+4. `NaN` and infinities MUST NOT occur, in arrays or numbers. Neither may a number whose magnitude
+   is beyond the largest binary64 value, such as `1e999`.
+5. Integers inside `axis`, `steps`, `model` and array shapes MUST NOT exceed 2³¹ − 1.
+6. Values MUST NOT be nested more than 64 levels deep, counting the file's own object as level 0.
 
 ## 2. Integrity
 
@@ -62,7 +65,7 @@ linear-algebra solvers.
 |---|---|---|
 | `unit` | string | `"nm"`, `"um"`, `"cm-1"` or `"index"` |
 | `values` | array `[p0]` | the axis of the input spectra, strictly monotonic |
-| `match_tolerance` | number | largest allowed absolute difference, in `unit`, between an input axis and `values` |
+| `match_tolerance` | number | largest allowed absolute difference, in `unit`, between an input axis and `values`; not negative |
 
 ## 5. Steps
 
