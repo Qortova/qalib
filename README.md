@@ -4,12 +4,97 @@
 
 Herschel is an open-source library for calibration models on spectra. You build models in Python and run them in Python or C#. It covers preprocessing, PCA, PLS, PCR and PLS-DA, with Hotelling's T² and Q residuals to tell you when a sample lies outside what a model has learned. A model is saved as an open, versioned file with a published spec, so any runtime can read it, including one you write. Every method has a theory page that cites the literature it comes from.
 
-**Status:** pre-alpha, in design. Nothing is released yet.
+**Status:** pre-release. The v1 methods, the model file and both runtimes work and are tested. Nothing is on PyPI or NuGet yet, and the API and file format may still change before 1.0.
 
-- [v1 specification (draft)](docs/spec.md)
-- [Design decisions](docs/decisions.md)
+## Install
 
-Licence: [Apache-2.0](LICENSE).
+Python 3.11 or later, from a clone of this repository:
+
+```
+pip install ./python
+```
+
+## Example
+
+```python
+import numpy as np
+import herschel as hs
+from herschel.models import PLS
+from herschel.preprocessing import SNV
+
+# Simulated spectra: protein, moisture and starch bands, with light scatter and noise.
+rng = np.random.default_rng(0)
+wavelengths = np.arange(1100.0, 1700.0, 4.0)
+protein, moisture = rng.uniform(8, 16, 120), rng.uniform(10, 15, 120)
+bands = [np.exp(-0.5 * ((wavelengths - c) / 30) ** 2) for c in (1510, 1450, 1200)]
+X = 0.02 * np.outer(protein, bands[0]) + 0.04 * np.outer(moisture, bands[1])
+X += 0.01 * np.outer(100 - protein - moisture, bands[2])
+X = rng.normal(1, 0.1, (120, 1)) * X + rng.normal(0, 0.002, X.shape)
+
+# Fit on 80 samples, predict 40 new ones.
+pipe = hs.SpectralPipeline(
+    steps=[("snv", SNV())],
+    model=PLS(n_components=3),
+    axis=hs.Axis(wavelengths, unit="nm"),
+).fit(X[:80], protein[:80])
+print(f"RMSEP {hs.metrics.rmsep(protein[80:], pipe.predict(X[80:])):.2f} % protein")
+
+# Save the model, then apply the file with the runtime.
+hs.save_model(pipe, "protein.herschel")
+result = hs.runtime.load("protein.herschel").apply(X[80:], axis=wavelengths)
+print("First prediction:", result.predictions[0].round(1), "outlier:", result.outlier()[0])
+```
+
+```text
+RMSEP 0.07 % protein
+First prediction: [14.1] outlier: False
+```
+
+The same file in C#:
+
+```csharp
+var model = HerschelModel.Load("protein.herschel");
+var result = model.Apply(spectra, wavelengths);   // double[][] spectra, double[] wavelengths
+double protein = result.Predictions![0][0];
+bool outlier = result.IsOutlier()[0];
+```
+
+## What is in it
+
+| | |
+|---|---|
+| Preprocessing | mean-centring, autoscaling, SNV, MSC, Savitzky–Golay smoothing and derivatives, detrending, region selection |
+| Models | PCA, PLS (NIPALS and SIMPLS, one or several responses), PCR, PLS-DA |
+| Diagnostics | Hotelling's T², Q residuals, theoretical and cross-validated limits, leverage, VIP |
+| Validation | leave-one-out, contiguous blocks, interleaved and random subsets, replicates kept together, five rules for choosing components |
+| Runtimes | Python (NumPy only) and C# (.NET Standard 2.0 and .NET 10, no dependencies) |
+
+Pipelines, models and preprocessing steps are scikit-learn estimators.
+
+## Documentation
+
+- [User guide](docs/guide/index.md), including [running models in C#](docs/guide/csharp.md)
+- [Tutorial: fat in meat](docs/tutorials/tecator-fat.md), on public data
+- [Theory](docs/theory/index.md): one page per method, with its references
+- [Model-file specification](docs/model-format.md)
+- [Design decisions](docs/decisions.md): every convention that changes a number, and why
+
+## How it is checked
+
+- **Shared test files.** Both runtimes must reproduce the same model files, inputs and expected outputs in [`golden/`](golden), and refuse the same invalid files with the same error codes.
+- **Comparisons.** [Parity reports](parity/reports/README.md) compare results on public datasets with scikit-learn, the R packages `pls` and `mdatools`, and published figures. Where a convention differs, the report says so.
+- **Documentation.** A test runs every Python example in this README and in the user guide, and compares what it prints.
+
+To run the tests:
+
+```
+pip install -e "./python[dev]" && pytest python
+dotnet test dotnet/Herschel.sln
+```
+
+## Licence
+
+Copyright 2026 Qortova. Licensed under [Apache-2.0](LICENSE).
 
 ### Why "Herschel"
 

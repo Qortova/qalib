@@ -8,6 +8,7 @@ Herschel is an open-source library for calibration models on spectra. You build 
 :maxdepth: 2
 :caption: Using Herschel
 
+guide/index
 tutorials/index
 api
 ```
