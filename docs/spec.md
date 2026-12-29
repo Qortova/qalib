@@ -14,6 +14,9 @@ It is a library, not a product: no GUI and no services.
 
 ### v1 scope
 
+"v1" is the first feature set and version 1.0 of the file format. The library itself starts at 0.1.0
+(decision D-020).
+
 | Area | v1 |
 |---|---|
 | Preprocessing (scikit-learn transformers) | mean-centring, autoscaling, SNV, MSC, Savitzky–Golay smoothing and derivatives, detrending, region selection |
@@ -27,8 +30,8 @@ It is a library, not a product: no GUI and no services.
 | Docs | API reference, tutorials on public datasets, one theory page per method with its references |
 | Packaging and CI | PyPI, conda-forge, NuGet; CI runs all tests and the cross-runtime checks |
 
-Later, not v1: calibration transfer between instruments, SIMCA, local regression, the Java runtime,
-missing-data handling, model signing.
+Planned for the next version, not v1: calibration transfer between instruments, SIMCA, local
+regression, the Java runtime, missing-data handling, model signing.
 
 ### Principles
 
@@ -255,11 +258,11 @@ Each dataset's licence is recorded in the registry.
 6. Docs: theory pages (with references), API reference, tutorials.
 7. Packaging and release dry runs (nothing is published without approval).
 
-## References (initial)
+## References
 
 - Barker M, Rayens W (2003) Partial least squares for discrimination. *J Chemometrics* 17:166–173.
 - Barnes RJ, Dhanoa MS, Lister SJ (1989) Standard normal variate transformation and de-trending of near-infrared diffuse reflectance spectra. *Appl Spectrosc* 43:772–777.
-- Box GEP (1954) Some theorems on quadratic forms applied in the study of analysis of variance problems, I. *Ann Math Stat* 25:290–302.
+- Box GEP (1954) Some theorems on quadratic forms applied in the study of analysis of variance problems, I. Effect of inequality of variance in the one-way classification. *Ann Math Stat* 25:290–302.
 - Chong IG, Jun CH (2005) Performance of some variable selection methods when multicollinearity is present. *Chemom Intell Lab Syst* 78:103–112.
 - de Jong S (1993) SIMPLS: an alternative approach to partial least squares regression. *Chemom Intell Lab Syst* 18:251–263.
 - Geladi P, Kowalski BR (1986) Partial least-squares regression: a tutorial. *Anal Chim Acta* 185:1–17.
@@ -272,11 +275,11 @@ Each dataset's licence is recorded in the registry.
 - Mevik BH, Cederkvist HR (2004) Mean squared error of prediction (MSEP) estimates for PCR and PLSR. *J Chemometrics* 18:422–429.
 - Nomikos P, MacGregor JF (1995) Multivariate SPC charts for monitoring batch processes. *Technometrics* 37:41–59.
 - Savitzky A, Golay MJE (1964) Smoothing and differentiation of data by simplified least squares procedures. *Anal Chem* 36:1627–1639.
-- Steinier J, Termonia Y, Deltour J (1972) Comments on smoothing and differentiation of data by simplified least square procedure. *Anal Chem* 44:1906–1909.
+- Steinier J, Termonia Y, Deltour J (1972) Smoothing and differentiation of data by simplified least square procedure. *Anal Chem* 44:1906–1909.
 - Tracy ND, Young JC, Mason RL (1992) Multivariate control charts for individual observations. *J Quality Technology* 24:88–95.
 - van der Voet H (1994) Comparing the predictive accuracy of models using a simple randomization test. *Chemom Intell Lab Syst* 25:313–323.
 - Wold S, Esbensen K, Geladi P (1987) Principal component analysis. *Chemom Intell Lab Syst* 2:37–52.
-- Wold S, Johansson E, Cocchi M (1993) PLS: partial least squares projections to latent structures. In: Kubinyi H (ed) *3D QSAR in Drug Design*. ESCOM.
+- Wold S, Johansson E, Cocchi M (1993) PLS: partial least squares projections to latent structures. In: Kubinyi H (ed) *3D QSAR in Drug Design*. ESCOM, pp 523–550.
 - Wold S, Sjöström M, Eriksson L (2001) PLS-regression: a basic tool of chemometrics. *Chemom Intell Lab Syst* 58:109–130.
 
-Each theory page will re-check its citations against the original papers before release.
+Each reference was checked against publisher or library records on 2026-12-29. The theory pages link the articles by DOI.

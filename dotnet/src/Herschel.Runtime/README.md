@@ -16,6 +16,6 @@ bool outlier = result.IsOutlier()[0];                    // T² or Q above its l
 
 A file or an input that can't be used raises `ModelFileException`, whose `Code` says why: for example `HashMismatch` or `AxisMismatch`.
 
-This is a pre-release: the API and the file format may still change before 1.0.
+The API may still change before version 1.0.
 
 Copyright 2026 Qortova. Licensed under Apache-2.0.

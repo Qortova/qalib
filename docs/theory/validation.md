@@ -80,13 +80,17 @@ reproduced to all four digits.
 
 - Wold S (1978) Cross-validatory estimation of the number of components in factor and principal
   components models. *Technometrics* 20:397–405.
+  <https://doi.org/10.1080/00401706.1978.10489693>
 - Haaland DM, Thomas EV (1988) Partial least-squares methods for spectral analyses. 1. Relation
   to other quantitative calibration methods and the extraction of qualitative information.
   *Analytical Chemistry* 60:1193–1202.
+  <https://doi.org/10.1021/ac00162a020>
 - van der Voet H (1994) Comparing the predictive accuracy of models using a simple randomization
   test. *Chemometrics and Intelligent Laboratory Systems* 25:313–323.
+  <https://doi.org/10.1016/0169-7439(94)85050-X>
 - Mevik BH, Cederkvist HR (2004) Mean squared error of prediction (MSEP) estimates for principal
   component regression (PCR) and partial least squares regression (PLSR). *Journal of
   Chemometrics* 18:422–429.
+  <https://doi.org/10.1002/cem.887>
 - Hastie T, Tibshirani R, Friedman J (2009) *The Elements of Statistical Learning*, 2nd ed.
   Springer. (§7.10, the one-standard-error rule)

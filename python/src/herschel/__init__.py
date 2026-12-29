@@ -5,7 +5,7 @@ Submodules load on first use, so ``import herschel.runtime`` needs NumPy only.
 
 from importlib import import_module
 
-__version__ = "0.0.1.dev0"
+__version__ = "0.1.0"
 
 _ATTRIBUTES = {
     "Axis": "._axis",

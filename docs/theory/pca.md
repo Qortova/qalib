@@ -43,6 +43,7 @@ R `mdatools` on all five datasets.
 
 - Wold S, Esbensen K, Geladi P (1987) Principal component analysis. *Chemometrics and Intelligent
   Laboratory Systems* 2:37–52.
+  <https://doi.org/10.1016/0169-7439(87)80084-9>
 - Jackson JE (1991) *A User's Guide to Principal Components*. Wiley.
 - Jolliffe IT (2002) *Principal Component Analysis*, 2nd ed. Springer.
 - Golub GH, Van Loan CF (2013) *Matrix Computations*, 4th ed. Johns Hopkins University Press.

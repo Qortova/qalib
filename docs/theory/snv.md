@@ -39,5 +39,7 @@ handled identically by the Python and C# runtimes.
 
 - Barnes RJ, Dhanoa MS, Lister SJ (1989) Standard normal variate transformation and de-trending
   of near-infrared diffuse reflectance spectra. *Applied Spectroscopy* 43:772–777.
+  <https://doi.org/10.1366/0003702894202201>
 - Rinnan Å, van den Berg F, Engelsen SB (2009) Review of the most common pre-processing
   techniques for near-infrared spectra. *TrAC Trends in Analytical Chemistry* 28:1201–1222.
+  <https://doi.org/10.1016/j.trac.2009.07.007>

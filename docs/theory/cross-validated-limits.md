@@ -60,3 +60,4 @@ spectra, against 2–22 % and 0–17 % for the theoretical limits. Mango, with 7
 - Vovk V, Gammerman A, Shafer G (2005) *Algorithmic Learning in a Random World*. Springer.
 - Lei J, G'Sell M, Rinaldo A, Tibshirani RJ, Wasserman L (2018) Distribution-free predictive
   inference for regression. *Journal of the American Statistical Association* 113:1094–1111.
+  <https://doi.org/10.1080/01621459.2017.1307116>

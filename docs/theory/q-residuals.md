@@ -58,10 +58,14 @@ because real spectra are not Gaussian. See [cross-validated limits](cross-valida
 
 - Jackson JE, Mudholkar GS (1979) Control procedures for residuals associated with principal
   component analysis. *Technometrics* 21:341–349.
+  <https://doi.org/10.1080/00401706.1979.10489779>
 - Box GEP (1954) Some theorems on quadratic forms applied in the study of analysis of variance
-  problems, I. *Annals of Mathematical Statistics* 25:290–302.
+  problems, I. Effect of inequality of variance in the one-way classification. *Annals of Mathematical Statistics* 25:290–302.
+  <https://doi.org/10.1214/aoms/1177728786>
 - Nomikos P, MacGregor JF (1995) Multivariate SPC charts for monitoring batch processes.
   *Technometrics* 37:41–59.
+  <https://doi.org/10.1080/00401706.1995.10485888>
 - Imhof JP (1961) Computing the distribution of quadratic forms in normal variables.
   *Biometrika* 48:419–426.
+  <https://doi.org/10.1093/biomet/48.3-4.419>
 - Jackson JE (1991) *A User's Guide to Principal Components*. Wiley.

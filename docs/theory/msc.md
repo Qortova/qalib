@@ -43,6 +43,8 @@ and test spectra, on gasoline and Tecator. Golden files cover MSC and the degene
 
 - Geladi P, MacDougall D, Martens H (1985) Linearization and scatter-correction for
   near-infrared reflectance spectra of meat. *Applied Spectroscopy* 39:491–500.
+  <https://doi.org/10.1366/0003702854248656>
 - Martens H, Næs T (1989) *Multivariate Calibration*. Wiley.
 - Rinnan Å, van den Berg F, Engelsen SB (2009) Review of the most common pre-processing
   techniques for near-infrared spectra. *TrAC Trends in Analytical Chemistry* 28:1201–1222.
+  <https://doi.org/10.1016/j.trac.2009.07.007>

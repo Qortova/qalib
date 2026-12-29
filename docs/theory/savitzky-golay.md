@@ -62,7 +62,10 @@ The golden files cover every edge mode in both runtimes.
 
 - Savitzky A, Golay MJE (1964) Smoothing and differentiation of data by simplified least squares
   procedures. *Analytical Chemistry* 36:1627–1639.
-- Steinier J, Termonia Y, Deltour J (1972) Comments on smoothing and differentiation of data by
+  <https://doi.org/10.1021/ac60214a047>
+- Steinier J, Termonia Y, Deltour J (1972) Smoothing and differentiation of data by
   simplified least square procedure. *Analytical Chemistry* 44:1906–1909.
+  <https://doi.org/10.1021/ac60319a045>
 - Gorry PA (1990) General least-squares smoothing and differentiation by the convolution
   (Savitzky–Golay) method. *Analytical Chemistry* 62:570–573.
+  <https://doi.org/10.1021/ac00205a007>

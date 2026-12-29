@@ -4,7 +4,7 @@
 
 Herschel is an open-source library for calibration models on spectra. You build models in Python and run them in Python or C#. It covers preprocessing, PCA, PLS, PCR and PLS-DA, with Hotelling's T² and Q residuals to tell you when a sample lies outside what a model has learned. A model is saved as an open, versioned file with a published spec, so any runtime can read it, including one you write. Every method has a theory page that cites the literature it comes from.
 
-**Status:** pre-release. The v1 methods, the model file and both runtimes work and are tested. Nothing is on PyPI or NuGet yet, and the API and file format may still change before 1.0.
+**Status:** version 0.1.0, not yet released. The methods, the model file and both runtimes work and are tested. Nothing is on PyPI or NuGet yet, and the API may still change before 1.0. See the [changelog](CHANGELOG.md).
 
 ## Install
 
@@ -70,6 +70,17 @@ bool outlier = result.IsOutlier()[0];
 | Runtimes | Python (NumPy only) and C# (.NET Standard 2.0 and .NET 10, no dependencies) |
 
 Pipelines, models and preprocessing steps are scikit-learn estimators.
+
+## On the way
+
+Planned for the next version:
+
+- **Calibration transfer:** use a model on an instrument it was not built on.
+- **SIMCA:** class models that can answer "none of these".
+- **Local regression:** a model fitted around each new sample, for large and varied sets.
+- **A Java runtime** for the same model files.
+- **Missing values** in spectra. In this version they are an error.
+- **Signed model files**, which show who made a model as well as that it is intact.
 
 ## Documentation
 

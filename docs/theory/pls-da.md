@@ -37,7 +37,10 @@ same class indicators as R `pls` fitted to the one-hot matrix, and the same pred
 
 - Ståhle L, Wold S (1987) Partial least squares analysis with cross-validation for the two-class
   problem: a Monte Carlo study. *Journal of Chemometrics* 1:185–196.
+  <https://doi.org/10.1002/cem.1180010306>
 - Barker M, Rayens W (2003) Partial least squares for discrimination. *Journal of Chemometrics*
   17:166–173.
+  <https://doi.org/10.1002/cem.785>
 - Brereton RG, Lloyd GR (2014) Partial least squares discriminant analysis: taking the magic
   away. *Journal of Chemometrics* 28:213–225.
+  <https://doi.org/10.1002/cem.2609>

@@ -37,5 +37,6 @@ in both runtimes.
 
 - Barnes RJ, Dhanoa MS, Lister SJ (1989) Standard normal variate transformation and de-trending
   of near-infrared diffuse reflectance spectra. *Applied Spectroscopy* 43:772–777.
+  <https://doi.org/10.1366/0003702894202201>
 - Golub GH, Van Loan CF (2013) *Matrix Computations*, 4th ed. Johns Hopkins University Press.
   (QR factorisation)

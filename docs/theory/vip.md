@@ -38,9 +38,11 @@ in the convention.
 ## References
 
 - Wold S, Johansson E, Cocchi M (1993) PLS: partial least squares projections to latent
-  structures. In: Kubinyi H (ed) *3D QSAR in Drug Design*. ESCOM.
+  structures. In: Kubinyi H (ed) *3D QSAR in Drug Design*. ESCOM, pp 523–550.
 - Chong IG, Jun CH (2005) Performance of some variable selection methods when multicollinearity
   is present. *Chemometrics and Intelligent Laboratory Systems* 78:103–112.
+  <https://doi.org/10.1016/j.chemolab.2004.12.011>
 - Mehmood T, Liland KH, Snipen L, Sæbø S (2012) A review of variable selection methods in
   partial least squares regression. *Chemometrics and Intelligent Laboratory Systems*
   118:62–69.
+  <https://doi.org/10.1016/j.chemolab.2012.07.010>

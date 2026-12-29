@@ -63,9 +63,12 @@ up to 17 % on mango.
 
 - Hotelling H (1931) The generalization of Student's ratio. *Annals of Mathematical Statistics*
   2:360–378.
+  <https://doi.org/10.1214/aoms/1177732979>
 - Tracy ND, Young JC, Mason RL (1992) Multivariate control charts for individual observations.
   *Journal of Quality Technology* 24:88–95.
+  <https://doi.org/10.1080/00224065.1992.12015232>
 - Jackson JE (1991) *A User's Guide to Principal Components*. Wiley.
 - MacGregor JF, Kourti T (1995) Statistical process control of multivariate processes. *Control
   Engineering Practice* 3:403–414.
+  <https://doi.org/10.1016/0967-0661(95)00014-L>
 - Martens H, Næs T (1989) *Multivariate Calibration*. Wiley. (leverage)

@@ -81,8 +81,12 @@ In the parity reports:
 
 - Geladi P, Kowalski BR (1986) Partial least-squares regression: a tutorial. *Analytica Chimica
   Acta* 185:1–17.
+  <https://doi.org/10.1016/0003-2670(86)80028-9>
 - Höskuldsson A (1988) PLS regression methods. *Journal of Chemometrics* 2:211–228.
+  <https://doi.org/10.1002/cem.1180020306>
 - de Jong S (1993) SIMPLS: an alternative approach to partial least squares regression.
   *Chemometrics and Intelligent Laboratory Systems* 18:251–263.
+  <https://doi.org/10.1016/0169-7439(93)85002-X>
 - Wold S, Sjöström M, Eriksson L (2001) PLS-regression: a basic tool of chemometrics.
   *Chemometrics and Intelligent Laboratory Systems* 58:109–130.
+  <https://doi.org/10.1016/S0169-7439(01)00155-1>
