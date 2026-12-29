@@ -103,6 +103,10 @@ pip install -e "./python[dev]" && pytest python
 dotnet test dotnet/Herschel.sln
 ```
 
+## Contributing
+
+Bug reports and questions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately, as [SECURITY.md](SECURITY.md) describes.
+
 ## Licence
 
 Herschel was created by Khaled Hawas. To cite it, see [CITATION.cff](CITATION.cff).

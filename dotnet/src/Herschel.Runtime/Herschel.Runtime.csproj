@@ -12,7 +12,11 @@
     <Version>0.1.0</Version>
     <Description>Applies Herschel model files to spectra: predictions, Hotelling's T² and Q residuals. No dependencies.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <Authors>Khaled Hawas</Authors>
+    <Company>Qortova</Company>
     <Copyright>Copyright 2026 Qortova</Copyright>
+    <RepositoryUrl>https://github.com/Qortova/herschel</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>chemometrics;spectroscopy;NIR;PLS;PCA;calibration</PackageTags>
   </PropertyGroup>

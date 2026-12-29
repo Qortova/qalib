@@ -14,7 +14,7 @@ options considered and the evidence.
 |---|---|---|---|---|
 | D-001 | 2026-11-10 | Khaled Hawas | The project is named Herschel. | |
 | D-002 | 2026-11-10 | Project brief | v1 scope as in spec §1; later: calibration transfer, SIMCA, local regression, Java runtime. | |
-| D-003 | 2026-11-10 | Project brief | Methods are implemented from published literature; open implementations are only run as black boxes for comparison; each method's sources go on its theory page. | Clean-room provenance; some open implementations are GPL. |
+| D-003 | 2026-11-10 | Project brief | Methods are implemented from published literature; open implementations are only run as black boxes for comparison; each method's sources go on its theory page. | Clear provenance; some open implementations are GPL. |
 | D-004 | 2026-11-10 | Khaled Hawas | One repository for the Python library, the C# runtime, golden files, parity and docs. | Golden files and cross-runtime checks need one source of truth. |
 | D-005 | 2026-11-10 | Khaled Hawas | Python ≥ 3.11; NumPy, SciPy, scikit-learn; `herschel.runtime` needs NumPy only. | 3.10 reaches end of life in October 2026; a light runtime suits instrument PCs. |
 | D-006 | 2026-11-10 | Khaled Hawas | C# runtime targets `netstandard2.0;net10.0` with no package dependencies; it carries its own small JSON reader. | `netstandard2.0` has no built-in JSON parser; a reader we own also behaves the same on every framework. |

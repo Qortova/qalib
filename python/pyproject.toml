@@ -15,6 +15,11 @@ dependencies = [
 ]
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Khaled Hawas" }]
+
+[project.urls]
+Repository = "https://github.com/Qortova/herschel"
+Changelog = "https://github.com/Qortova/herschel/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]

@@ -1,0 +1,173 @@
+name: Release
+
+# Manual only. Without "publish" it is a rehearsal: it tests, builds and tries the packages.
+# RELEASING.md describes the steps and the one-time setup.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, as in the changelog (for example 0.1.0)"
+        required: true
+        type: string
+      publish:
+        description: "Publish to PyPI and NuGet (cannot be undone)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  guard:
+    name: Version and branch are right
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Every file names this version
+        env:
+          VERSION: ${{ inputs.version }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          if [ "$PUBLISH" = "true" ]; then
+            python python/tools/check_release.py "$VERSION" --dated
+          else
+            python python/tools/check_release.py "$VERSION"
+          fi
+      - name: Publishing needs the main branch of a public repository
+        if: inputs.publish && (github.ref != 'refs/heads/main' || github.event.repository.private)
+        run: |
+          echo "::error::Publish only from main, once the repository is public."
+          exit 1
+
+  tests:
+    name: Tests
+    needs: guard
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: Build the packages
+    needs: guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+      - run: python -m pip install build twine
+      - run: python -m build python --outdir out/python
+      - run: python -m twine check --strict out/python/*
+      - run: dotnet pack dotnet/src/Herschel.Runtime --configuration Release --output out/nuget
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-package
+          path: out/python/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nuget-package
+          path: out/nuget/
+          if-no-files-found: error
+
+  try-python:
+    name: Python package works when installed, on ${{ matrix.os }}
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-package
+          path: out/python
+      - run: python -m pip install out/python/*.whl pytest
+      - name: Tests against the installed package, not the source folder
+        working-directory: python
+        run: |
+          python -c "import herschel; assert 'site-packages' in herschel.__file__, herschel.__file__"
+          python -m pytest tests/test_golden.py tests/test_import.py tests/test_modelfile.py tests/test_guide.py
+
+  try-nuget:
+    name: NuGet package works when installed
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/download-artifact@v8
+        with:
+          name: nuget-package
+          path: out/nuget
+      - name: A new project loads a model with the package
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          model="$PWD/golden/cases/pls_all_steps/model.herschel"
+          packages="$PWD/out/nuget"
+          dotnet new console --output "$RUNNER_TEMP/try"
+          cd "$RUNNER_TEMP/try"
+          dotnet add package Herschel.Runtime --version "$VERSION" --source "$packages"
+          echo 'System.Console.WriteLine(Herschel.Runtime.HerschelModel.Load(args[0]).GetType().FullName);' > Program.cs
+          dotnet run -- "$model"
+
+  publish-pypi:
+    name: Publish to PyPI
+    if: inputs.publish
+    needs: [tests, try-python, try-nuget]
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-package
+          path: dist
+      # v1.14.3, pinned because this step can publish.
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+
+  publish-nuget:
+    name: Publish to NuGet
+    if: inputs.publish
+    needs: [tests, try-python, try-nuget]
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/download-artifact@v8
+        with:
+          name: nuget-package
+          path: out
+      # v1.2.0, pinned because this step can publish.
+      - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841
+        id: login
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Push the package
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push out/*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
