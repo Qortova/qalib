@@ -761,4 +761,4 @@ if __name__ == "__main__":
     summary += ["", "*Explained* covers numerical conditioning, a method that is not the same as "
                 "Herschel's, and results whose method is not documented; each report says which."]
     (REPORTS / "README.md").write_text("\n".join(summary) + "\n", encoding="utf-8", newline="\n")
-    (REPORTS / "environment.json").write_text(json.dumps(env, indent=1) + "\n", encoding="utf-8")
+    (REPORTS / "environment.json").write_text(json.dumps(env, indent=1) + "\n", encoding="utf-8", newline="\n")
