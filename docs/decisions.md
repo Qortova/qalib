@@ -4,11 +4,11 @@ The log of every choice that shapes Herschel's numbers, files or API: what, why,
 when. Khaled Hawas decides the conventions and the tolerances. Choices made by the implementing
 agent are marked *provisional* and stand until he changes them.
 
-Open questions use the IDs referenced in the [spec](spec.md): **C** conventions, **T** tolerances,
-**F** model-file format, **DS** datasets. When one is answered it moves to *Decided*, with the date
-and the decider.
+The [spec](spec.md) and the code refer to decisions by ID: **D** general, **C** conventions,
+**T** tolerances, **F** model-file format, **DS** datasets. The C, T, F and DS tables also keep the
+options considered and the evidence.
 
-## Decided
+## General (D)
 
 | ID | Date | Decided by | What | Why |
 |---|---|---|---|---|
@@ -27,17 +27,16 @@ and the decider.
 | D-013 | 2026-11-10 | Agent, provisional; revised 2026-11-10 | Jackson–Mudholkar's Q limit needs h0 > 0. Uneven residual eigenvalues (a few large, many tiny) can make h0 ≤ 0. The limit is then **Box's approximation computed from the same residual eigenvalues** (`box-eigenvalues`), with a warning, and the method used is recorded in the model file. | It happens often: in two of the six golden models and in two of five gasoline PCA models. The first version fell back to Box with moments estimated from the calibration Q values, which was 12–15 % off the exact quantile in those cases (parity reports, simulation section). Box from the eigenvalues assumes the same model as Jackson–Mudholkar, is always defined, and came within 1.1 % of the exact quantile in all 19 simulated cases. |
 | D-014 | 2026-11-10 | Agent, provisional | A spectrum (or variable) counts as constant when its standard deviation is at most 1e-10 × max(|mean|, 1). | A first test showed a constant spectrum of 150 points has a computed standard deviation of 2.2e-16 from rounding alone, just above a machine-epsilon threshold. Runtimes summing in different orders could then disagree on whether to divide by noise. 1e-10 is far above rounding, and far below any real spectral variation. |
 | D-015 | 2026-11-10 | Scope review; agent for the format | v1 offers **cross-validated limits** as an option (`SpectralPipeline(limits_cv=...)`), beside the theoretical limits, which stay the default. To hold both, the draft model format's `limits` became a list of named **sets** (`theoretical`, `cross-validated`), the first being the default. Runtimes report every set, by name. Done before any release, so no version change. | The parity reports show the theoretical limits flagging 8–13 % of left-out real spectra instead of 5 %. A library that publishes that evidence should offer a remedy. Khaled may overrule the scope. |
-| D-016 | 2026-12-29 | Agent, provisional | Asking for more components than the rank of X is an error in every model. What is left of X counts as rounding error below 10 ε · max(n, p) of X's own size. | PCA and SIMPLS used to accept such a component. Its score variance was rounding error (1e-27 in a test), so T² of a normal spectrum reached 1e12. The old SIMPLS threshold also depended on the units of X. |
-| D-017 | 2026-12-29 | Agent, provisional | Savitzky–Golay kernels are fitted on window positions scaled to [−1, 1]. | In raw point numbers the least-squares problem is badly conditioned. Against exact arithmetic the kernel error was 3e-5 at window 101, order 8, and 100 % at window 201, order 8. It is now below 1e-13 in every case tried. Usual settings (window 15, order 2) were never affected. |
-| D-018 | 2026-12-29 | Agent, provisional | Model-file readers refuse, as `MALFORMED`, numbers beyond binary64, integers above 2³¹ − 1, a negative `match_tolerance`, a `type` that is not a string, and nesting beyond 64 levels (model-format §1, §4). | The two runtimes disagreed on such files, and the Python one could fail with an error outside the documented codes. 6,000 randomly altered files now get the same accept-or-refuse decision from both. |
-| D-019 | 2026-12-29 | Khaled Hawas | The licence is Apache-2.0. | Permissive, allows commercial use, and includes an explicit patent grant. |
+| D-016 | 2026-12-29 | Khaled Hawas | Asking for more components than the rank of X is an error in every model. What is left of X counts as rounding error below 10 ε · max(n, p) of X's own size. | PCA and SIMPLS used to accept such a component. Its score variance was rounding error (1e-27 in a test), so T² of a normal spectrum reached 1e12. The old SIMPLS threshold also depended on the units of X. |
+| D-017 | 2026-12-29 | Khaled Hawas | Savitzky–Golay kernels are fitted on window positions scaled to [−1, 1]. | In raw point numbers the least-squares problem is badly conditioned. Against exact arithmetic the kernel error was 3e-5 at window 101, order 8, and 100 % at window 201, order 8. It is now below 1e-13 in every case tried. Usual settings (window 15, order 2) were never affected. |
+| D-018 | 2026-12-29 | Khaled Hawas | Model-file readers refuse, as `MALFORMED`, numbers beyond binary64, integers above 2³¹ − 1, a negative `match_tolerance`, a `type` that is not a string, and nesting beyond 64 levels (model-format §1, §4). | The two runtimes disagreed on such files, and the Python one could fail with an error outside the documented codes. 6,000 randomly altered files now get the same accept-or-refuse decision from both. |
+| D-019 | 2026-12-29 | Khaled Hawas | The licence is Apache-2.0; the copyright owner is Qortova. | Permissive, allows commercial use, and includes an explicit patent grant. |
 
-## Open: conventions (C)
+## Conventions (C)
 
-Each has a recommended default, used until decided. All options are implemented as parameters
-where that is cheap, so a decision changes a default, not the code.
+Decided by Khaled Hawas on 2026-12-29: the option in the last column, for every row. These are the defaults. Where other options are listed as available, a parameter selects them.
 
-| ID | Question | Options | Recommended |
+| ID | Question | Options | Decision |
 |---|---|---|---|
 | C-1 | Savitzky–Golay at the spectrum's edges | (a) fit the polynomial to the first/last window and evaluate it there; (b) mirror padding; (c) repeat the end value; (d) truncate (spectrum gets shorter) | **(a)**, default; (b)–(d) as options. Keeps the length and is the least-squares extension of the method (Gorry 1990). |
 | C-2 | Savitzky–Golay derivative units | (a) per point; (b) per axis unit, using the axis spacing | **(a)** default, (b) via `delta`. Non-uniform axes raise an error. |
@@ -54,11 +53,13 @@ where that is cheap, so a decision changes a default, not the code.
 | C-13 | PLS-DA | coding and decision rule | **One-hot 0/1 coding; the class is the column with the largest prediction** (for two classes this equals a 0.5 threshold). T² and Q flag spectra unlike the training classes. Other rules later. |
 | C-14 | Runtime input checks | axis tolerance; missing axis; bad values | **The axis is required and must match within the file's `match_tolerance` (default 1e-6 of the mean axis spacing); an explicit opt-out checks the length only; non-finite values are an error.** No resampling in v1. |
 | C-15 | Region bounds | | **Inclusive** at both ends in axis units. |
-| C-16 | VIP | | **Wold's VIP with normalised weights and the Y variance explained per component, summed over responses for PLS2** (Chong & Jun 2005). *Evidence (parity, 2026-11-10):* VIP depends on which weights are used. mdatools computes it from SIMPLS weights, and Herschel's VIP for a SIMPLS model agrees with mdatools within 1e-6 on gasoline, Tecator, mango and tobacco (3e-12 to 1e-7; the largest at 15 components on Tecator). A NIPALS model's VIP uses the NIPALS weights W, as Wold defined it, and differs by 15–63 % on the same data (Tecator 15 %, gasoline 21 %, tobacco 26 %, mango 63 %). Recommendation: VIP uses the fitted model's own weights, as now, and the docs say so. |
+| C-16 | VIP | | **Wold's VIP with normalised weights and the Y variance explained per component, summed over responses for PLS2** (Chong & Jun 2005). *Evidence (parity, 2026-11-10):* VIP depends on which weights are used. mdatools computes it from SIMPLS weights, and Herschel's VIP for a SIMPLS model agrees with mdatools within 1e-6 on gasoline, Tecator, mango and tobacco (3e-12 to 1e-7; the largest at 15 components on Tecator). A NIPALS model's VIP uses the NIPALS weights W, as Wold defined it, and differs by 15–63 % on the same data (Tecator 15 %, gasoline 21 %, tobacco 26 %, mango 63 %). VIP therefore uses the fitted model's own weights, and the docs say so. |
 | C-17 | Divisor in RMSEC | (a) n, the same formula as RMSECV and RMSEP; (b) n − A − 1, corrected for the degrees of freedom the fit uses | **(a) for RMSEC, and (b) as a separate, named statistic, SEC** (`herschel.metrics.sec`). Both conventions are common, and the literature mostly calls the corrected one SEC. Two names for two formulas avoid silent mismatches when users compare numbers. *Revised on 2026-11-10 after review.* |
 | C-18 | Cross-validated limits: which value of the N cross-validated T² (or Q) values is the limit | (a) the k-th smallest with k = ⌈c(N + 1)⌉, the split-conformal rule (Vovk, Gammerman & Shafer 2005; Lei et al. 2018). For exchangeable data it is exceeded by a new value with probability at most 1 − c; when N < c/(1 − c), it falls back to the largest value with a warning. (b) the plain empirical quantile with linear interpolation (the NumPy and R default) | **(a)**, which is slightly conservative and has a finite-sample justification. It is approximate here, because each cross-validated value comes from a slightly different model. The parity reports give the coverage of both theoretical and cross-validated limits on every dataset. *Evidence (parity, 2026-11-10, five datasets, spectra left out and judged by limits fitted without them):* with the cross-validated limits, 0–8.7 % of spectra fall above the 95 % Q limit and 2–7.3 % above the T² limit. With the theoretical limits it is 2–22 % for Q and 0–17 % for T². With few spectra, the order statistic is conservative by construction: 0–2 % for Q on gasoline (n = 50). |
 
-## Open: tolerances (T)
+## Tolerances (T)
+
+Decided by Khaled Hawas on 2026-12-29: the option in the last column, for every row.
 
 A value `a` agrees with a reference `b` when `|a − b| ≤ atol + rtol·|b|`, element by element.
 `atol` is relative to the size of the quantity (for example, `atol` 1e-12 means 1e-12 × the
@@ -66,20 +67,24 @@ largest |b| of that quantity), so that elements near zero are not judged by `rto
 tests showed why. Two exactly equivalent PLS algorithms agree to 1e-11 on the coefficient vector's
 scale, but a coefficient close to zero then differs by 1e-9 in relative terms.
 
-| ID | Comparison | Recommended |
+| ID | Comparison | Decision |
 |---|---|---|
 | T-1 | Runtimes against the Python reference, and the authoring pipeline against the Python runtime, on the same model file (predictions, T², Q, scores) | **rtol 1e-9, atol 1e-12**. Measured on 2026-11-10 over the six golden cases: the C# runtime differs from the Python reference by at most 8.5e-15 of each quantity's scale, on both .NET 10 and .NET Framework 4.8. That leaves a margin of about 100. `DiscrepancyReport` in the C# tests prints these numbers. |
 | T-2 | Herschel against an open implementation using the same algorithm and conventions (coefficients, predictions, RMSECV with the same segments, limits) | **rtol 1e-6**; scores and loadings after sign alignment. Where conventions differ, the report states the difference and checks it after converting. *Measured (parity, 2026-11-10):* 103 comparisons on 3 datasets. Every comparison of the same algorithm and convention agrees within 1e-6 except one: SIMPLS coefficients on Tecator beyond 12 components, where coefficients reach 1,600. For one response, SIMPLS equals NIPALS, the exact answer. At 15 components Herschel's SIMPLS is 3.4e-6 from it and R's is 8.1e-6, so the excess comes from conditioning. NIPALS agrees with R to 3.5e-13. |
 | T-3 | Herschel against a published result | **Agreement to the digits published** (for example RMSEP 0.52 means within ±0.005), or a written explanation. *Measured:* the R pls manual's gasoline LOO RMSECV and test RMSEP for 1–10 components agree to all 4 published digits. Tecator's published SEP 2.78 for a 10-component linear model is reproduced (2.78). |
 
-## Open: model-file format (F)
+## Model-file format (F)
 
-| ID | Question | Recommended |
+Decided by Khaled Hawas on 2026-12-29: the option in the last column, for every row.
+
+| ID | Question | Decision |
 |---|---|---|
 | F-1 | Container, arrays, integrity, extension | **One JSON file**; arrays as base64 little-endian float64 (bit-exact); SHA-256 at a fixed offset at the start of the file, over the file with the digest zeroed; extension `.herschel`; runtimes always verify and refuse failures; unknown types or members outside `metadata`/`extensions` are refused. Alternative considered: a ZIP of `manifest.json` (per-entry hashes), `model.json` and raw `.f64` arrays. It is equally simple to verify but harder to read and needs a ZIP reader in every runtime. Signing is later. |
 
-## Open: datasets (DS)
+## Datasets (DS)
 
-| ID | Question | Recommended |
+Decided by Khaled Hawas on 2026-12-29: the option in the last column, for every row.
+
+| ID | Question | Decision |
 |---|---|---|
 | DS-1 | Datasets for parity and tutorials | **Tecator, gasoline, mango dry matter, tobacco NIR and `simdata`; fruit purées optional** (spec §7). Datasets with no stated terms (yarn, corn, IDRC 2002, NIRsoil) are not used in v1, although none of their terms forbid use; LUCAS is restricted. Datasets without a redistribution clause are downloaded at test time, never committed. |

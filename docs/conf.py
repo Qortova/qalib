@@ -8,7 +8,7 @@ import herschel
 
 project = "Herschel"
 release = version = herschel.__version__
-html_show_copyright = False
+copyright = "2026 Qortova"
 
 extensions = [
     "myst_parser",

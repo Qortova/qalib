@@ -18,4 +18,4 @@ A file or an input that can't be used raises `ModelFileException`, whose `Code` 
 
 This is a pre-release: the API and the file format may still change before 1.0.
 
-Licence: Apache-2.0.
+Copyright 2026 Qortova. Licensed under Apache-2.0.

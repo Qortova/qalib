@@ -12,6 +12,7 @@
     <Version>0.0.1-dev</Version>
     <Description>Applies Herschel model files to spectra: predictions, Hotelling's T² and Q residuals. No dependencies.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <Copyright>Copyright 2026 Qortova</Copyright>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>chemometrics;spectroscopy;NIR;PLS;PCA;calibration</PackageTags>
   </PropertyGroup>
@@ -19,6 +20,7 @@
   <!-- No PackageReference items: the runtime must have no dependencies. -->
 
   <ItemGroup>
+    <None Include="../../../NOTICE" Pack="true" PackagePath="/" />
     <None Include="README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 

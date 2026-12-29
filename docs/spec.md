@@ -1,8 +1,7 @@
-# Herschel v1 specification (draft)
+# Herschel v1 specification
 
-Status: draft for review, 2026-11-10. Conventions marked **[C-n]**, tolerances **[T-n]** and
-format choices **[F-n]** are open until decided; see [decisions.md](decisions.md). Where a choice
-is open, the text describes the recommended option, so the build can proceed on it.
+Marks such as **[C-n]** (conventions), **[T-n]** (tolerances) and **[F-n]** (file format) refer to
+the [decisions log](decisions.md), which gives the options considered and the reasons.
 
 ## 1. What Herschel is
 
@@ -55,7 +54,7 @@ python/               the `herschel` package (src layout), its tests
 dotnet/               the C# runtime, its tests (net10.0 and a .NET Framework test host)
 golden/               model files, input spectra and expected outputs shared by all runtimes
 parity/               parity harness (Python + R scripts) and generated reports
-datasets/             dataset registry: source URL, SHA-256, licence, citation; small redistributable files only
+datasets/             dataset registry: source URL, SHA-256, licence, citation (no data)
 .github/workflows/    CI
 ```
 
@@ -173,7 +172,7 @@ failures; any exception is logged in the decisions log with its reason).
 
 The normative specification is [model-format.md](model-format.md): encoding, integrity,
 every step's and model's members and arithmetic, versioning, the procedure for applying a model,
-and the error codes. A JSON Schema will follow. The format choices are open as [F-1]. In short:
+and the error codes. The format choices are recorded as [F-1]. In short:
 
 - **One UTF-8 JSON file**, extension `.herschel`. Arrays are base64 little-endian float64, so they
   are bit-exact in every runtime. `NaN` and infinities are not allowed.
@@ -225,8 +224,8 @@ by one unit in the last place; arrays are unaffected because they are binary.
 ## 7. Datasets
 
 Rules: each dataset is registered in `datasets/` with its source, SHA-256, licence, citation and
-any attribution text its terms require. A dataset is committed to the repository only if its
-licence allows redistribution; otherwise it is downloaded at test time. Datasets whose terms
+any attribution text its terms require. No data are committed to the repository: they are
+downloaded, or exported from an R package, into `.cache/datasets/`. Datasets whose terms
 restrict use or redistribution are not used, and neither are datasets with no stated terms
 (decision DS-1).
 
@@ -234,17 +233,17 @@ Licence check of 2026-11-10 (terms read on each source's own page):
 
 | Dataset | Contents | Terms | Use in v1 |
 |---|---|---|---|
-| Tecator meat (StatLib) | 240 samples, 100 points, 850–1050 nm; moisture, fat, protein; fixed calibration/test split | public domain; redistributable with its permission note attached | **Yes, committed** with the note. Published SEP for a 10-input linear model on fat |
+| Tecator meat (StatLib) | 240 samples, 100 points, 850–1050 nm; moisture, fat, protein; fixed calibration/test split | public domain; redistributable with its permission note attached | **Yes**. Published SEP for a 10-input linear model on fat |
 | Gasoline (Kalivas 1997) | 60 samples, 401 points, 900–1700 nm; octane | described by its authors as "available for general use"; no licence | **Yes, downloaded at test time** from the R `pls` package. The R `pls` manual publishes LOO and test-set RMSEP per component: the anchor for parity with R `pls` |
 | Mango dry matter (Anderson et al. 2020, Mendeley Data) | thousands of Vis-NIR spectra over several seasons; dry matter | CC BY 4.0 | **Yes, downloaded at test time** (size). Published: SG second derivative, 684–990 nm, last season as test set, RMSEP 1.01 % |
-| Tobacco NIR (Mendeley Data, 2025) | 347 samples, 1557 points, 4000–10000 cm⁻¹; 13 responses; 6 origin classes | CC BY 4.0 | **Yes, committed**: multi-response PLS and 6-class PLS-DA. No published numbers found |
-| Fruit purées (Holland et al. 1998) | 983 mid-IR spectra, 235 points; 3 classes | CC0 / CC BY | **Optional**, committed: PLS-DA on a larger class set (mid-IR, not NIR) |
+| Tobacco NIR (Mendeley Data, 2025) | 347 samples, 1557 points, 4000–10000 cm⁻¹; 13 responses; 6 origin classes | CC BY 4.0 | **Yes**: multi-response PLS and 6-class PLS-DA. No published numbers found |
+| Fruit purées (Holland et al. 1998) | 983 mid-IR spectra, 235 points; 3 classes | CC0 / CC BY | **Optional**, not used yet: PLS-DA on a larger class set (mid-IR, not NIR) |
 | `simdata` (R `mdatools`) | simulated UV/Vis mixtures, 150 points | MIT | **Yes**, for parity with `mdatools` |
 | Yarn, corn (3 instruments), IDRC 2002 tablets, NIRsoil | | no terms stated by the data owners | **No** in v1; corn and IDRC 2002 are candidates for calibration transfer later, with the hosts' written permission |
 | Copenhagen chemometrics datasets | tablets, granules, wheat kernels, diesel, … | "available for public use"; no redistribution clause | **Not needed** in v1; download-at-test-time candidates |
 | LUCAS topsoil | | personal, non-transferable licence; no sub-licence | **No** (restricted) |
 
-Each dataset's licence will be re-read and recorded verbatim in the registry when it is added.
+Each dataset's licence is recorded in the registry.
 
 ## 8. Milestones
 

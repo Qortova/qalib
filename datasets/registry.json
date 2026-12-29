@@ -1,5 +1,5 @@
 {
- "about": "Datasets used for parity reports and tutorials (docs/spec.md §7). Data are downloaded or exported into .cache/datasets/ at run time and are not committed until decision DS-1 is made. Licence text is quoted from the source.",
+ "about": "Datasets used for parity reports and tutorials (docs/spec.md §7). Data are downloaded or exported into .cache/datasets/ at run time and are never committed (decision DS-1). Licence text is quoted from the source.",
  "datasets": [
   {
    "id": "tecator",
