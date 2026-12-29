@@ -105,6 +105,8 @@ dotnet test dotnet/Herschel.sln
 
 ## Licence
 
+Herschel was created by Khaled Hawas. To cite it, see [CITATION.cff](CITATION.cff).
+
 Copyright 2026 Qortova. Licensed under [Apache-2.0](LICENSE).
 
 ### Why "Herschel"
