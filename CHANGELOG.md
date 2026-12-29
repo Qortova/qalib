@@ -2,7 +2,7 @@
 
 Versions follow [semantic versioning](https://semver.org). While the version is 0.x, a minor release may change the API. The model-file format has its own version.
 
-## 0.1.0 (not yet released)
+## 0.1.0 (2026-12-29)
 
 The first version.
 

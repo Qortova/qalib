@@ -4,10 +4,10 @@
 
 ## Install
 
-The package is not on NuGet yet. Reference the project from a clone of the repository:
+Add the package from NuGet:
 
 ```
-dotnet add reference path/to/qalib/dotnet/src/Qalib.Runtime/Qalib.Runtime.csproj
+dotnet add package Qalib.Runtime
 ```
 
 ## A complete program

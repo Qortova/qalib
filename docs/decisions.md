@@ -32,6 +32,7 @@ options considered and the evidence.
 | D-018 | 2026-12-29 | Khaled Hawas | Model-file readers refuse, as `MALFORMED`, numbers beyond binary64, integers above 2³¹ − 1, a negative `match_tolerance`, a `type` that is not a string, and nesting beyond 64 levels (model-format §1, §4). | The two runtimes disagreed on such files, and the Python one could fail with an error outside the documented codes. 6,000 randomly altered files now get the same accept-or-refuse decision from both. |
 | D-019 | 2026-12-29 | Khaled Hawas | The licence is Apache-2.0; the copyright owner is Qortova. | Permissive, allows commercial use, and includes an explicit patent grant. |
 | D-020 | 2026-12-29 | Khaled Hawas | The first public release is 0.1.0, for the Python and NuGet packages alike. While the version is 0.x, a minor release (0.2) may change the API and a patch release (0.1.1) only fixes bugs. 1.0 comes when the API has settled in real use. The model-file format has its own version, 1.0. | The methods are complete and tested, but nobody outside the project has used the API yet. A 0.x version says so; 1.0 would promise stability too early. |
+| D-021 | 2026-12-29 | Khaled Hawas | The package on PyPI is `qalib-chemometrics`; the import name is `qalib`. | `qalib` is already registered on PyPI by someone else. The import name stays short, as with scikit-learn and `sklearn`. |
 
 ## Conventions (C)
 

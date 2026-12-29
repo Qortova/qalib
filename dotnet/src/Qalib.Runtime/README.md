@@ -2,7 +2,7 @@
 
 Applies Qalib model files (`.qalib`) to spectra: predictions or classes, Hotelling's T² and Q residuals, with the limits stored in the model. It has no dependencies and targets .NET Standard 2.0 and .NET 10.
 
-Models are built in Python with the `qalib` package. The file holds everything the runtime needs, preprocessing included.
+Models are built in Python with the `qalib-chemometrics` package from PyPI. The file holds everything the runtime needs, preprocessing included.
 
 ```csharp
 using Qalib.Runtime;

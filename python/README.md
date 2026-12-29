@@ -1,8 +1,14 @@
-# qalib
+# Qalib
 
 Chemometrics for spectroscopy: preprocessing, PCA, PLS, PCR and PLS-DA, with Hotelling's T² and Q residuals to tell you when a sample lies outside what a model has learned. Models are saved as an open, versioned file that runs in Python and C#.
 
 Pipelines, models and preprocessing steps are scikit-learn estimators. `qalib.runtime`, which applies saved models, imports only NumPy.
+
+```
+pip install qalib-chemometrics
+```
+
+The package is `qalib-chemometrics`; in Python you import `qalib`.
 
 ```python
 import numpy as np

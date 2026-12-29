@@ -1,6 +1,6 @@
 # Qalib model file, format 1.0
 
-Status: format version 1.0, not yet released. This document is normative: a runtime that follows it gives the same
+Status: format version 1.0, first released with Qalib 0.1.0. This document is normative: a runtime that follows it gives the same
 results as the reference runtime, within the tolerances of decision T-1. The key words MUST,
 MUST NOT, SHOULD and MAY are used as in RFC 2119.
 

@@ -6,7 +6,7 @@ Nothing is published automatically. The [Release workflow](.github/workflows/rel
 
 1. Make the repository public. GitHub's approval step may not be available for private ones.
 2. In the repository settings, create two environments, `pypi` and `nuget`. On each, add a required reviewer and allow only the `main` branch. Do this before the first publishing run: GitHub creates a missing environment without any protection.
-3. On PyPI, add a trusted publisher for the project `qalib`: this repository, workflow `release.yml`, environment `pypi`.
+3. On PyPI, add a trusted publisher for the project `qalib-chemometrics`: this repository, workflow `release.yml`, environment `pypi`.
 4. On NuGet, add a trusted publishing policy for this repository, workflow `release.yml`, environment `nuget`. In the repository's Actions variables, set `NUGET_USER` to the NuGet user name.
 5. Turn on private vulnerability reporting in the repository's security settings. [SECURITY.md](SECURITY.md) relies on it.
 

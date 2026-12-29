@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "qalib"
+name = "qalib-chemometrics"
 dynamic = ["version"]
 description = "Open chemometrics for spectroscopy: PCA, PLS and their diagnostics, with an open model file that runs in Python and C#."
 readme = "README.md"

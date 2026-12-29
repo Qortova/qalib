@@ -2,11 +2,13 @@
 
 ## Install
 
-Qalib needs Python 3.11 or later. It is not on PyPI yet, so install it from a clone of the repository:
+Qalib needs Python 3.11 or later. Install it from PyPI:
 
 ```
-pip install ./python
+pip install qalib-chemometrics
 ```
+
+On PyPI the package is `qalib-chemometrics`; in Python you import `qalib`. The PyPI project called just `qalib` is not ours.
 
 NumPy, SciPy and scikit-learn are installed with it.
 
