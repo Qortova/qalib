@@ -3,7 +3,7 @@
 ## Pipeline
 
 ```{eval-rst}
-.. currentmodule:: herschel
+.. currentmodule:: qalib
 
 .. autosummary::
    :toctree: generated
@@ -19,7 +19,7 @@
 ## Preprocessing
 
 ```{eval-rst}
-.. currentmodule:: herschel.preprocessing
+.. currentmodule:: qalib.preprocessing
 
 .. autosummary::
    :toctree: generated
@@ -37,7 +37,7 @@
 ## Models
 
 ```{eval-rst}
-.. currentmodule:: herschel.models
+.. currentmodule:: qalib.models
 
 .. autosummary::
    :toctree: generated
@@ -52,7 +52,7 @@
 ## Diagnostics and limits
 
 ```{eval-rst}
-.. currentmodule:: herschel.diagnostics
+.. currentmodule:: qalib.diagnostics
 
 .. autosummary::
    :toctree: generated
@@ -66,7 +66,7 @@
 ## Validation
 
 ```{eval-rst}
-.. currentmodule:: herschel.validation
+.. currentmodule:: qalib.validation
 
 .. autosummary::
    :toctree: generated
@@ -84,7 +84,7 @@
 ## Figures of merit
 
 ```{eval-rst}
-.. currentmodule:: herschel.metrics
+.. currentmodule:: qalib.metrics
 
 .. autosummary::
    :toctree: generated
@@ -102,7 +102,7 @@
 The reference runtime needs NumPy only.
 
 ```{eval-rst}
-.. currentmodule:: herschel.runtime
+.. currentmodule:: qalib.runtime
 
 .. autosummary::
    :toctree: generated

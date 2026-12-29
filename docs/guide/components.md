@@ -3,7 +3,7 @@
 Too few components miss real information; too many fit noise. Cross-validation shows where the error stops improving.
 
 ```python
-from herschel.validation import cross_validate_components, select_n_components
+from qalib.validation import cross_validate_components, select_n_components
 
 cv = cross_validate_components(pipe, X_cal, y_cal, cv=ContiguousBlocks(10), max_components=8)
 for a, error in zip(cv.n_components, cv.rmsecv[:, 0]):
@@ -45,7 +45,7 @@ A rule is a starting point. Look at the curve, and prefer the smaller model when
 ```python
 pipe.set_params(model__n_components=select_n_components(cv))
 pipe.fit(X_cal, y_cal)
-print(f"RMSEP {hs.metrics.rmsep(y_test, pipe.predict(X_test)):.3f} %")
+print(f"RMSEP {ql.metrics.rmsep(y_test, pipe.predict(X_test)):.3f} %")
 ```
 
 ```text
@@ -65,7 +65,7 @@ They also work as the `cv` argument of scikit-learn functions.
 
 ## Reading the errors
 
-`herschel.metrics` has one function per figure:
+`qalib.metrics` has one function per figure:
 
 | Function | Meaning |
 |---|---|

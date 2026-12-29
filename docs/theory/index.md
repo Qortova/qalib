@@ -2,12 +2,12 @@
 
 One page per method. Each page gives:
 
-- the definition exactly as Herschel computes it;
+- the definition exactly as Qalib computes it;
 - the conventions that change its numbers, with their decision IDs (see [decisions](../decisions.md));
 - how it is tested;
 - the literature it was written from.
 
-Herschel's methods were implemented from these sources. Open implementations (scikit-learn, R
+Qalib's methods were implemented from these sources. Open implementations (scikit-learn, R
 `pls`, R `mdatools`) were only run, to compare outputs; their code was not read (decision D-003).
 These pages are the record of that.
 

@@ -10,8 +10,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from herschel._format import ModelFileError
-from herschel.runtime import load
+from qalib._format import ModelFileError
+from qalib.runtime import load
 
 GOLDEN = Path(__file__).resolve().parents[2] / "golden"
 _INDEX_FILE = GOLDEN / "index.json"

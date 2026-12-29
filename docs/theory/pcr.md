@@ -1,6 +1,6 @@
 # Principal component regression (PCR)
 
-`herschel.models.PCR(n_components=2, center=True, scale_y=False)` · model type `pcr`
+`qalib.models.PCR(n_components=2, center=True, scale_y=False)` · model type `pcr`
 
 ## What it does
 

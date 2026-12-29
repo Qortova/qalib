@@ -2,7 +2,7 @@
 
 ## Install
 
-Herschel needs Python 3.11 or later. It is not on PyPI yet, so install it from a clone of the repository:
+Qalib needs Python 3.11 or later. It is not on PyPI yet, so install it from a clone of the repository:
 
 ```
 pip install ./python
@@ -16,7 +16,7 @@ This function simulates near-infrared spectra of a powder. Protein, moisture and
 
 ```python
 import numpy as np
-import herschel as hs
+import qalib as ql
 
 wavelengths = np.arange(1100.0, 1700.0, 4.0)  # nm
 
@@ -53,19 +53,19 @@ print(X_cal.shape, X_test.shape)
 A `SpectralPipeline` holds the preprocessing steps, the model and the wavelength axis. You fit it and use it as one object.
 
 ```python
-from herschel.models import PLS
-from herschel.preprocessing import SNV
+from qalib.models import PLS
+from qalib.preprocessing import SNV
 
-pipe = hs.SpectralPipeline(
+pipe = ql.SpectralPipeline(
     steps=[("snv", SNV())],
     model=PLS(n_components=4),
-    axis=hs.Axis(wavelengths, unit="nm"),
+    axis=ql.Axis(wavelengths, unit="nm"),
 )
 pipe.fit(X_cal, y_cal)
 y_pred = pipe.predict(X_test)
 
-print(f"RMSEP {hs.metrics.rmsep(y_test, y_pred):.3f} %")
-print(f"bias  {hs.metrics.bias(y_test, y_pred):+.3f} %")
+print(f"RMSEP {ql.metrics.rmsep(y_test, y_pred):.3f} %")
+print(f"bias  {ql.metrics.bias(y_test, y_pred):+.3f} %")
 ```
 
 ```text

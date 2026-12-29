@@ -14,8 +14,8 @@ from sklearn.base import clone
 from sklearn.cross_decomposition import PLSRegression
 from sklearn.decomposition import PCA as SkPCA
 
-from herschel.diagnostics import cv_limit, q_limit, t2_limit
-from herschel.models import PCA, PCR, PLS, PLSDA
+from qalib.diagnostics import cv_limit, q_limit, t2_limit
+from qalib.models import PCA, PCR, PLS, PLSDA
 
 RNG = np.random.default_rng(1800)
 

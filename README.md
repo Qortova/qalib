@@ -1,8 +1,8 @@
-# Herschel
+# Qalib
 
 **Chemometrics you can check.**
 
-Herschel is an open-source library for calibration models on spectra. You build models in Python and run them in Python or C#. It covers preprocessing, PCA, PLS, PCR and PLS-DA, with Hotelling's T² and Q residuals to tell you when a sample lies outside what a model has learned. A model is saved as an open, versioned file with a published spec, so any runtime can read it, including one you write. Every method has a theory page that cites the literature it comes from.
+Qalib is an open-source library for calibration models on spectra. You build models in Python and run them in Python or C#. It covers preprocessing, PCA, PLS, PCR and PLS-DA, with Hotelling's T² and Q residuals to tell you when a sample lies outside what a model has learned. A model is saved as an open, versioned file with a published spec, so any runtime can read it, including one you write. Every method has a theory page that cites the literature it comes from.
 
 **Status:** version 0.1.0, not yet released. The methods, the model file and both runtimes work and are tested. Nothing is on PyPI or NuGet yet, and the API may still change before 1.0. See the [changelog](CHANGELOG.md).
 
@@ -18,9 +18,9 @@ pip install ./python
 
 ```python
 import numpy as np
-import herschel as hs
-from herschel.models import PLS
-from herschel.preprocessing import SNV
+import qalib as ql
+from qalib.models import PLS
+from qalib.preprocessing import SNV
 
 # Simulated spectra: protein, moisture and starch bands, with light scatter and noise.
 rng = np.random.default_rng(0)
@@ -32,16 +32,16 @@ X += 0.01 * np.outer(100 - protein - moisture, bands[2])
 X = rng.normal(1, 0.1, (120, 1)) * X + rng.normal(0, 0.002, X.shape)
 
 # Fit on 80 samples, predict 40 new ones.
-pipe = hs.SpectralPipeline(
+pipe = ql.SpectralPipeline(
     steps=[("snv", SNV())],
     model=PLS(n_components=3),
-    axis=hs.Axis(wavelengths, unit="nm"),
+    axis=ql.Axis(wavelengths, unit="nm"),
 ).fit(X[:80], protein[:80])
-print(f"RMSEP {hs.metrics.rmsep(protein[80:], pipe.predict(X[80:])):.2f} % protein")
+print(f"RMSEP {ql.metrics.rmsep(protein[80:], pipe.predict(X[80:])):.2f} % protein")
 
 # Save the model, then apply the file with the runtime.
-hs.save_model(pipe, "protein.herschel")
-result = hs.runtime.load("protein.herschel").apply(X[80:], axis=wavelengths)
+ql.save_model(pipe, "protein.qalib")
+result = ql.runtime.load("protein.qalib").apply(X[80:], axis=wavelengths)
 print("First prediction:", result.predictions[0].round(1), "outlier:", result.outlier()[0])
 ```
 
@@ -53,7 +53,7 @@ First prediction: [14.1] outlier: False
 The same file in C#:
 
 ```csharp
-var model = HerschelModel.Load("protein.herschel");
+var model = QalibModel.Load("protein.qalib");
 var result = model.Apply(spectra, wavelengths);   // double[][] spectra, double[] wavelengths
 double protein = result.Predictions![0][0];
 bool outlier = result.IsOutlier()[0];
@@ -100,7 +100,7 @@ To run the tests:
 
 ```
 pip install -e "./python[dev]" && pytest python
-dotnet test dotnet/Herschel.sln
+dotnet test dotnet/Qalib.sln
 ```
 
 ## Contributing
@@ -109,10 +109,10 @@ Bug reports and questions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). R
 
 ## Licence
 
-Herschel was created by Khaled Hawas. To cite it, see [CITATION.cff](CITATION.cff).
+Qalib was created by Khaled Hawas. To cite it, see [CITATION.cff](CITATION.cff).
 
 Copyright 2026 Qortova. Licensed under [Apache-2.0](LICENSE).
 
-### Why "Herschel"
+### Why "Qalib"
 
-In 1800, William Herschel passed sunlight through a prism and laid thermometers along the colours. The one beyond the red end, where there was nothing to see, read warmest of all. He had found infrared light, the light near-infrared spectroscopy works in. Born in Hanover in 1738, he did his work in England, where he also discovered Uranus.
+*Qālib* (قالب, say KAH-lib) is Arabic for a mould, the kind that gives molten metal its shape. According to Merriam-Webster, it is also where "calibre" comes from, the word behind "calibrate". A calibration works in a similar way: it takes its shape from samples you know, then you use it on samples you don't.

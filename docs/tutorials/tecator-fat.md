@@ -34,7 +34,7 @@ Chosen: SG 2nd derivative + SNV, 8 components
 RMSEP on T: 0.968 %   bias -0.125 %
 theoretical      95 % limits: T²   16.74  Q 0.0516  flagged 10 of 43
 cross-validated  95 % limits: T²   28.33  Q 0.0915  flagged 5 of 43
-Saved .cache/tecator_fat.herschel (SHA-256 2e416a0f4720...); runtime and pipeline agree: True
+Saved .cache/tecator_fat.qalib (SHA-256 2e416a0f4720...); runtime and pipeline agree: True
 ```
 
 ## What happened
@@ -57,9 +57,9 @@ Saved .cache/tecator_fat.herschel (SHA-256 2e416a0f4720...); runtime and pipelin
 ## Applying the model in C#
 
 ```csharp
-using Herschel.Runtime;
+using Qalib.Runtime;
 
-var model = HerschelModel.Load("tecator_fat.herschel");   // verifies the digest
+var model = QalibModel.Load("tecator_fat.qalib");   // verifies the digest
 var result = model.Apply(spectra, wavelengths);            // double[][] spectra, double[] axis
 
 double fat = result.Predictions![0][0];

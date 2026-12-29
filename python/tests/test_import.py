@@ -1,5 +1,5 @@
-import herschel
+import qalib
 
 
 def test_version():
-    assert herschel.__version__
+    assert qalib.__version__

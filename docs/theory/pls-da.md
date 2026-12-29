@@ -1,6 +1,6 @@
 # PLS discriminant analysis (PLS-DA)
 
-`herschel.models.PLSDA(n_components=2, algorithm="nipals", center=True)` · model type `plsda`
+`qalib.models.PLSDA(n_components=2, algorithm="nipals", center=True)` · model type `plsda`
 
 ## What it does
 

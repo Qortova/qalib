@@ -17,10 +17,10 @@ from pathlib import Path
 
 import numpy as np
 
-import herschel as hs
-from herschel._format import DIGEST_END, DIGEST_START, digest, encode_array, seal
-from herschel.models import PCA, PCR, PLS, PLSDA
-from herschel.preprocessing import (
+import qalib as ql
+from qalib._format import DIGEST_END, DIGEST_START, digest, encode_array, seal
+from qalib.models import PCA, PCR, PLS, PLSDA
+from qalib.preprocessing import (
     MSC,
     SNV,
     Autoscale,
@@ -29,8 +29,8 @@ from herschel.preprocessing import (
     RegionSelect,
     SavitzkyGolay,
 )
-from herschel.runtime import loads
-from herschel.validation import ContiguousBlocks, LeaveOneOut
+from qalib.runtime import loads
+from qalib.validation import ContiguousBlocks, LeaveOneOut
 
 CREATED = "2026-11-10T00:00:00Z"
 NM = np.arange(1100.0, 1500.0, 2.0)  # 200 points
@@ -59,29 +59,29 @@ def spectra(axis, n, n_resp, seed):
 def case_defs():
     return {
         "pls1_sg_snv_region": dict(
-            axis=hs.Axis(NM), resp=1, metadata={"name": "PLS1, SG derivative, SNV, regions",
+            axis=ql.Axis(NM), resp=1, metadata={"name": "PLS1, SG derivative, SNV, regions",
                                                 "responses": [{"name": "analyte", "unit": "%"}]},
             steps=[("sg", SavitzkyGolay(15, 2, 1)), ("snv", SNV()),
                    ("region", RegionSelect([(1150, 1250), (1300, 1420)]))],
             model=PLS(6), limits_cv=ContiguousBlocks(8)),
         "pls2_msc_autoscale_simpls": dict(
-            axis=hs.Axis(NM), resp=3, metadata={"name": "PLS2 (SIMPLS), MSC, autoscaling"},
+            axis=ql.Axis(NM), resp=3, metadata={"name": "PLS2 (SIMPLS), MSC, autoscaling"},
             steps=[("msc", MSC()), ("scale", Autoscale())],
             model=PLS(5, algorithm="simpls", scale_y=True)),
         "pca_detrend_center_cm1": dict(
-            axis=hs.Axis(CM1, "cm-1"), resp=0, metadata={"name": "PCA, detrend, cm-1 axis"},
+            axis=ql.Axis(CM1, "cm-1"), resp=0, metadata={"name": "PCA, detrend, cm-1 axis"},
             steps=[("detrend", Detrend(2)), ("centre", MeanCenter())], model=PCA(4),
             limits_cv=LeaveOneOut()),
         "pcr_sg_mirror_truncate": dict(
-            axis=hs.Axis(NM), resp=1, metadata={"name": "PCR, SG mirror and truncate"},
+            axis=ql.Axis(NM), resp=1, metadata={"name": "PCR, SG mirror and truncate"},
             steps=[("sg", SavitzkyGolay(11, 3, 2, edges="mirror", delta="axis")),
                    ("sg2", SavitzkyGolay(7, 2, 0, edges="truncate"))], model=PCR(4)),
         "plsda_three_classes": dict(
-            axis=hs.Axis(NM), resp="classes", metadata={"name": "PLS-DA, three classes"},
+            axis=ql.Axis(NM), resp="classes", metadata={"name": "PLS-DA, three classes"},
             steps=[("snv", SNV(ddof=0)), ("sg", SavitzkyGolay(9, 2, 0, edges="nearest"))],
             model=PLSDA(5)),
         "pls_all_steps": dict(
-            axis=hs.Axis(NM), resp=2, metadata={"name": "Every step type in one chain"},
+            axis=ql.Axis(NM), resp=2, metadata={"name": "Every step type in one chain"},
             steps=[("sg", SavitzkyGolay(13, 3, 2)), ("detrend", Detrend(1)), ("msc", MSC()),
                    ("region", RegionSelect([(1120, 1200), (1210, 1480)])),
                    ("scale", Autoscale(ddof=0)), ("centre", MeanCenter())],
@@ -92,7 +92,7 @@ def case_defs():
 def build(name, d, seed):
     X, Y = spectra(d["axis"].values, 80, max(d["resp"], 1) if d["resp"] != "classes" else 1,
                    seed)
-    pipe = hs.SpectralPipeline(d["steps"], model=d["model"], axis=d["axis"],
+    pipe = ql.SpectralPipeline(d["steps"], model=d["model"], axis=d["axis"],
                                limits_cv=d.get("limits_cv"))
     if d["resp"] == 0:
         pipe.fit(X)
@@ -102,7 +102,7 @@ def build(name, d, seed):
     else:
         pipe.fit(X, Y[:, 0] if d["resp"] == 1 else Y)
     mid = f"00000000-0000-4000-8000-{seed:012d}"
-    data = hs.dumps_model(pipe, metadata=d["metadata"], model_id=mid, created=CREATED)
+    data = ql.dumps_model(pipe, metadata=d["metadata"], model_id=mid, created=CREATED)
     Xnew, _ = spectra(d["axis"].values, 12, 1, seed + 1000)
     Xnew[3] = 0.5  # a constant spectrum (decisions C-4, D-014)
     Xnew[5] += 0.4 * np.exp(-(((d["axis"].values - d["axis"].values.mean()) / 8) ** 2))
@@ -156,12 +156,12 @@ def main():
         data, Xnew, axis = build(name, d, seed=k + 1)
         folder = out / "cases" / name
         folder.mkdir()
-        (folder / "model.herschel").write_bytes(data)
+        (folder / "model.qalib").write_bytes(data)
         write_json(folder / "input.json", {"spectra": encode_array(Xnew),
                                            "axis": encode_array(axis)})
         model = loads(data)
         write_json(folder / "expected.json", expected(model, Xnew, axis))
-        index["cases"].append({"name": name, "model": f"cases/{name}/model.herschel",
+        index["cases"].append({"name": name, "model": f"cases/{name}/model.qalib",
                                "input": f"cases/{name}/input.json",
                                "expected": f"cases/{name}/expected.json"})
         models[name] = (data, Xnew, axis)
@@ -174,52 +174,52 @@ def main():
         index["invalid_files"].append({"file": f"invalid/{fname}", "code": code, "why": why})
 
     i = good.index(b'"data": "') + 30
-    bad_file("hash_mismatch.herschel", good[:i] + bytes([good[i] ^ 1]) + good[i + 1:],
+    bad_file("hash_mismatch.qalib", good[:i] + bytes([good[i] ^ 1]) + good[i + 1:],
              "HASH_MISMATCH", "one bit of an array changed")
-    bad_file("crlf.herschel", good.replace(b"\n", b"\r\n"), "HASH_MISMATCH",
+    bad_file("crlf.qalib", good.replace(b"\n", b"\r\n"), "HASH_MISMATCH",
              "line endings converted to CRLF")
-    bad_file("bom.herschel", b"\xef\xbb\xbf" + good, "MALFORMED", "UTF-8 byte-order mark")
-    bad_file("bad_prefix.herschel", b'{"sha256": "' + good[11:], "MALFORMED",
+    bad_file("bom.qalib", b"\xef\xbb\xbf" + good, "MALFORMED", "UTF-8 byte-order mark")
+    bad_file("bad_prefix.qalib", b'{"sha256": "' + good[11:], "MALFORMED",
              "space after the colon in the prefix")
-    bad_file("truncated.herschel", good[:-200], "HASH_MISMATCH", "file cut short")
+    bad_file("truncated.qalib", good[:-200], "HASH_MISMATCH", "file cut short")
     doc = body(good)
     doc["format_version"] = "2.0"
-    bad_file("version_2.herschel", seal(doc), "UNSUPPORTED_VERSION", "major version 2")
+    bad_file("version_2.qalib", seal(doc), "UNSUPPORTED_VERSION", "major version 2")
     doc = body(good)
     doc["steps"][1]["type"] = "wavelet"
-    bad_file("unknown_step.herschel", seal(doc), "UNKNOWN_TYPE", "step type 'wavelet'")
+    bad_file("unknown_step.qalib", seal(doc), "UNKNOWN_TYPE", "step type 'wavelet'")
     doc = body(good)
     doc["steps"][1]["type"] = 7
-    bad_file("type_not_a_string.herschel", seal(doc), "MALFORMED", "a step type that is a number")
+    bad_file("type_not_a_string.qalib", seal(doc), "MALFORMED", "a step type that is a number")
     doc = body(good)
     doc["model"]["type"] = "svm"
-    bad_file("unknown_model.herschel", seal(doc), "UNKNOWN_TYPE", "model type 'svm'")
+    bad_file("unknown_model.qalib", seal(doc), "UNKNOWN_TYPE", "model type 'svm'")
     doc = body(good)
     doc["model"]["offset"] = 1.0
-    bad_file("unknown_member.herschel", seal(doc), "UNKNOWN_MEMBER", "model member 'offset'")
+    bad_file("unknown_member.qalib", seal(doc), "UNKNOWN_MEMBER", "model member 'offset'")
     doc = body(good)
     doc["model"]["rotations"]["shape"] = [7, 7]
-    bad_file("bad_shape.herschel", seal(doc), "MALFORMED", "rotations shape disagrees with data")
+    bad_file("bad_shape.qalib", seal(doc), "MALFORMED", "rotations shape disagrees with data")
     doc = body(good)
     doc["steps"][2]["n_in"] = 3
-    bad_file("bad_chain.herschel", seal(doc), "MALFORMED", "a step's n_in breaks the chain")
+    bad_file("bad_chain.qalib", seal(doc), "MALFORMED", "a step's n_in breaks the chain")
     doc = body(good)
     doc["limits"]["sets"][0]["t2"][0]["value"] = 123456.0
     text = seal(doc).replace(b"123456.0", b"NaN")
-    bad_file("nan_literal.herschel", reseal_raw(text), "MALFORMED", "NaN in the JSON")
+    bad_file("nan_literal.qalib", reseal_raw(text), "MALFORMED", "NaN in the JSON")
     doc = body(good)
     doc["model"]["x_mean"]["data"] = doc["model"]["x_mean"]["data"][:-4]
-    bad_file("bad_base64_length.herschel", seal(doc), "MALFORMED", "array data too short")
+    bad_file("bad_base64_length.qalib", seal(doc), "MALFORMED", "array data too short")
     doc = body(good)
     doc["limits"]["sets"][1]["name"] = "theoretical"
-    bad_file("duplicate_limit_set.herschel", seal(doc), "MALFORMED", "two limit sets share a name")
+    bad_file("duplicate_limit_set.qalib", seal(doc), "MALFORMED", "two limit sets share a name")
     doc = body(good)
     doc["limits"]["sets"] = []
-    bad_file("no_limit_sets.herschel", seal(doc), "MALFORMED", "no limit sets")
+    bad_file("no_limit_sets.qalib", seal(doc), "MALFORMED", "no limit sets")
     doc = body(good)
     first = doc["limits"]["sets"][0]
     doc["limits"] = {"t2": first["t2"], "q": first["q"], "parameters": doc["limits"]["parameters"]}
-    bad_file("flat_limits.herschel", seal(doc), "UNKNOWN_MEMBER", "limits without sets (old draft)")
+    bad_file("flat_limits.qalib", seal(doc), "UNKNOWN_MEMBER", "limits without sets (old draft)")
 
     def bad_text(fname, old, new, why):
         text = good.replace(old, new, 1)
@@ -228,36 +228,36 @@ def main():
 
     tol = b'"match_tolerance": '
     ext = b'"extensions": {}'
-    bad_text("number_overflow.herschel", tol, tol + b"1e999, \"x\": ",
+    bad_text("number_overflow.qalib", tol, tol + b"1e999, \"x\": ",
              "a number beyond the largest double")
-    bad_text("integer_overflow.herschel", tol, tol + b"1" + b"0" * 5000 + b", \"x\": ",
+    bad_text("integer_overflow.qalib", tol, tol + b"1" + b"0" * 5000 + b", \"x\": ",
              "a 5001-digit integer")
-    bad_text("negative_tolerance.herschel", tol, tol + b"-", "negative match tolerance")
-    bad_text("n_calibration_too_large.herschel", b'"n_calibration": 80',
+    bad_text("negative_tolerance.qalib", tol, tol + b"-", "negative match tolerance")
+    bad_text("n_calibration_too_large.qalib", b'"n_calibration": 80',
              b'"n_calibration": 2147483648', "an integer above 2^31 - 1")
-    bad_text("shape_too_large.herschel", b'"shape": [\n', b'"shape": [\n1180591620717411303424,\n',
+    bad_text("shape_too_large.qalib", b'"shape": [\n', b'"shape": [\n1180591620717411303424,\n',
              "an array dimension of 2^70")
-    bad_text("nested_too_deep.herschel", ext, b'"extensions": ' + b"[" * 65 + b"]" * 65,
+    bad_text("nested_too_deep.qalib", ext, b'"extensions": ' + b"[" * 65 + b"]" * 65,
              "values nested more than 64 deep")
-    bad_text("nested_very_deep.herschel", ext, b'"extensions": ' + b"[" * 20000 + b"]" * 20000,
+    bad_text("nested_very_deep.qalib", ext, b'"extensions": ' + b"[" * 20000 + b"]" * 20000,
              "nesting that would exhaust a recursive parser's stack")
-    bad_text("version_not_ascii.herschel", b'"format_version": "1.0"',
+    bad_text("version_not_ascii.qalib", b'"format_version": "1.0"',
              b'"format_version": "\\uff11.0"', "a full-width digit in the version")
 
     doc = body(good)
     doc["extensions"] = {"deep": 0}
     for _ in range(62):
         doc["extensions"] = {"deep": doc["extensions"]}
-    (inv / "nested_64_deep.herschel").write_bytes(seal(doc))
-    index["valid_files"].append({"file": "invalid/nested_64_deep.herschel",
+    (inv / "nested_64_deep.qalib").write_bytes(seal(doc))
+    index["valid_files"].append({"file": "invalid/nested_64_deep.qalib",
                                  "why": "a value exactly 64 levels deep must be accepted"})
 
     doc = body(good)
     doc["format_version"] = "1.4"
     doc["new_member"] = {"readers": "ignore this"}
     doc["metadata"]["extra"] = [1, 2, 3]
-    (inv / "minor_version_extra_members.herschel").write_bytes(seal(doc))
-    index["valid_files"].append({"file": "invalid/minor_version_extra_members.herschel",
+    (inv / "minor_version_extra_members.qalib").write_bytes(seal(doc))
+    index["valid_files"].append({"file": "invalid/minor_version_extra_members.qalib",
                                  "why": "newer minor version and unknown top-level and "
                                         "metadata members must be accepted"})
 
@@ -269,7 +269,7 @@ def main():
         index["invalid_inputs"].append({"model": model_path, "input": f"invalid/{fname}",
                                         "check_axis": check_axis, "code": code, "why": why})
 
-    mp = "cases/pls1_sg_snv_region/model.herschel"
+    mp = "cases/pls1_sg_snv_region/model.qalib"
     bad_input("axis_shifted.json", mp, X, axis + 0.01, True, "AXIS_MISMATCH",
               "axis shifted by 0.01 nm")
     bad_input("axis_missing.json", mp, X, None, True, "AXIS_MISMATCH",
@@ -285,14 +285,14 @@ def main():
 
     ref = np.array([0.0, 1.0, 2.0, 3.0])
     cal = np.vstack([ref + 1, 2 * ref - 1, 0.5 * ref, ref + 0.2, 1.5 * ref - 0.3])
-    msc_pipe = hs.SpectralPipeline([("msc", MSC(reference=ref))], model=PCA(1),
-                                   axis=hs.Axis([1000.0, 1002.0, 1004.0, 1006.0])).fit(cal)
-    msc_data = hs.dumps_model(msc_pipe, model_id="00000000-0000-4000-8000-000000000099",
+    msc_pipe = ql.SpectralPipeline([("msc", MSC(reference=ref))], model=PCA(1),
+                                   axis=ql.Axis([1000.0, 1002.0, 1004.0, 1006.0])).fit(cal)
+    msc_data = ql.dumps_model(msc_pipe, model_id="00000000-0000-4000-8000-000000000099",
                               created=CREATED)
-    (inv / "msc_reference.herschel").write_bytes(msc_data)
-    index["valid_files"].append({"file": "invalid/msc_reference.herschel",
+    (inv / "msc_reference.qalib").write_bytes(msc_data)
+    index["valid_files"].append({"file": "invalid/msc_reference.qalib",
                                  "why": "valid; used by degenerate_msc.json"})
-    bad_input("degenerate_msc.json", "invalid/msc_reference.herschel",
+    bad_input("degenerate_msc.json", "invalid/msc_reference.qalib",
               np.array([[1.0, -1.0, -1.0, 1.0]]), np.array([1000.0, 1002.0, 1004.0, 1006.0]),
               True, "DEGENERATE_SPECTRUM", "a non-constant spectrum with MSC slope exactly 0")
 

@@ -1,13 +1,13 @@
 # Cross-validated limits
 
 `SpectralPipeline(..., limits_cv=splitter)`, `pipe.diagnose(X, limits="cross-validated")`,
-`herschel.diagnostics.cv_limit(...)` · model-file limit set `cross-validated`
+`qalib.diagnostics.cv_limit(...)` · model-file limit set `cross-validated`
 
 ## Why
 
 The theoretical T² and Q limits assume Gaussian scores and residuals, and calibration residuals
 that behave like those of new spectra. Real spectra break both assumptions. On five datasets in
-Herschel's parity reports, the theoretical 95 % limits flag up to 22 % of left-out spectra
+Qalib's parity reports, the theoretical 95 % limits flag up to 22 % of left-out spectra
 instead of 5 %. Operators learn to ignore a limit that cries wolf. Cross-validated limits take the
 limit from the data instead.
 

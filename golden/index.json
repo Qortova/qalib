@@ -7,220 +7,220 @@
  "cases": [
   {
    "name": "pls1_sg_snv_region",
-   "model": "cases/pls1_sg_snv_region/model.herschel",
+   "model": "cases/pls1_sg_snv_region/model.qalib",
    "input": "cases/pls1_sg_snv_region/input.json",
    "expected": "cases/pls1_sg_snv_region/expected.json"
   },
   {
    "name": "pls2_msc_autoscale_simpls",
-   "model": "cases/pls2_msc_autoscale_simpls/model.herschel",
+   "model": "cases/pls2_msc_autoscale_simpls/model.qalib",
    "input": "cases/pls2_msc_autoscale_simpls/input.json",
    "expected": "cases/pls2_msc_autoscale_simpls/expected.json"
   },
   {
    "name": "pca_detrend_center_cm1",
-   "model": "cases/pca_detrend_center_cm1/model.herschel",
+   "model": "cases/pca_detrend_center_cm1/model.qalib",
    "input": "cases/pca_detrend_center_cm1/input.json",
    "expected": "cases/pca_detrend_center_cm1/expected.json"
   },
   {
    "name": "pcr_sg_mirror_truncate",
-   "model": "cases/pcr_sg_mirror_truncate/model.herschel",
+   "model": "cases/pcr_sg_mirror_truncate/model.qalib",
    "input": "cases/pcr_sg_mirror_truncate/input.json",
    "expected": "cases/pcr_sg_mirror_truncate/expected.json"
   },
   {
    "name": "plsda_three_classes",
-   "model": "cases/plsda_three_classes/model.herschel",
+   "model": "cases/plsda_three_classes/model.qalib",
    "input": "cases/plsda_three_classes/input.json",
    "expected": "cases/plsda_three_classes/expected.json"
   },
   {
    "name": "pls_all_steps",
-   "model": "cases/pls_all_steps/model.herschel",
+   "model": "cases/pls_all_steps/model.qalib",
    "input": "cases/pls_all_steps/input.json",
    "expected": "cases/pls_all_steps/expected.json"
   }
  ],
  "valid_files": [
   {
-   "file": "invalid/nested_64_deep.herschel",
+   "file": "invalid/nested_64_deep.qalib",
    "why": "a value exactly 64 levels deep must be accepted"
   },
   {
-   "file": "invalid/minor_version_extra_members.herschel",
+   "file": "invalid/minor_version_extra_members.qalib",
    "why": "newer minor version and unknown top-level and metadata members must be accepted"
   },
   {
-   "file": "invalid/msc_reference.herschel",
+   "file": "invalid/msc_reference.qalib",
    "why": "valid; used by degenerate_msc.json"
   }
  ],
  "invalid_files": [
   {
-   "file": "invalid/hash_mismatch.herschel",
+   "file": "invalid/hash_mismatch.qalib",
    "code": "HASH_MISMATCH",
    "why": "one bit of an array changed"
   },
   {
-   "file": "invalid/crlf.herschel",
+   "file": "invalid/crlf.qalib",
    "code": "HASH_MISMATCH",
    "why": "line endings converted to CRLF"
   },
   {
-   "file": "invalid/bom.herschel",
+   "file": "invalid/bom.qalib",
    "code": "MALFORMED",
    "why": "UTF-8 byte-order mark"
   },
   {
-   "file": "invalid/bad_prefix.herschel",
+   "file": "invalid/bad_prefix.qalib",
    "code": "MALFORMED",
    "why": "space after the colon in the prefix"
   },
   {
-   "file": "invalid/truncated.herschel",
+   "file": "invalid/truncated.qalib",
    "code": "HASH_MISMATCH",
    "why": "file cut short"
   },
   {
-   "file": "invalid/version_2.herschel",
+   "file": "invalid/version_2.qalib",
    "code": "UNSUPPORTED_VERSION",
    "why": "major version 2"
   },
   {
-   "file": "invalid/unknown_step.herschel",
+   "file": "invalid/unknown_step.qalib",
    "code": "UNKNOWN_TYPE",
    "why": "step type 'wavelet'"
   },
   {
-   "file": "invalid/type_not_a_string.herschel",
+   "file": "invalid/type_not_a_string.qalib",
    "code": "MALFORMED",
    "why": "a step type that is a number"
   },
   {
-   "file": "invalid/unknown_model.herschel",
+   "file": "invalid/unknown_model.qalib",
    "code": "UNKNOWN_TYPE",
    "why": "model type 'svm'"
   },
   {
-   "file": "invalid/unknown_member.herschel",
+   "file": "invalid/unknown_member.qalib",
    "code": "UNKNOWN_MEMBER",
    "why": "model member 'offset'"
   },
   {
-   "file": "invalid/bad_shape.herschel",
+   "file": "invalid/bad_shape.qalib",
    "code": "MALFORMED",
    "why": "rotations shape disagrees with data"
   },
   {
-   "file": "invalid/bad_chain.herschel",
+   "file": "invalid/bad_chain.qalib",
    "code": "MALFORMED",
    "why": "a step's n_in breaks the chain"
   },
   {
-   "file": "invalid/nan_literal.herschel",
+   "file": "invalid/nan_literal.qalib",
    "code": "MALFORMED",
    "why": "NaN in the JSON"
   },
   {
-   "file": "invalid/bad_base64_length.herschel",
+   "file": "invalid/bad_base64_length.qalib",
    "code": "MALFORMED",
    "why": "array data too short"
   },
   {
-   "file": "invalid/duplicate_limit_set.herschel",
+   "file": "invalid/duplicate_limit_set.qalib",
    "code": "MALFORMED",
    "why": "two limit sets share a name"
   },
   {
-   "file": "invalid/no_limit_sets.herschel",
+   "file": "invalid/no_limit_sets.qalib",
    "code": "MALFORMED",
    "why": "no limit sets"
   },
   {
-   "file": "invalid/flat_limits.herschel",
+   "file": "invalid/flat_limits.qalib",
    "code": "UNKNOWN_MEMBER",
    "why": "limits without sets (old draft)"
   },
   {
-   "file": "invalid/number_overflow.herschel",
+   "file": "invalid/number_overflow.qalib",
    "code": "MALFORMED",
    "why": "a number beyond the largest double"
   },
   {
-   "file": "invalid/integer_overflow.herschel",
+   "file": "invalid/integer_overflow.qalib",
    "code": "MALFORMED",
    "why": "a 5001-digit integer"
   },
   {
-   "file": "invalid/negative_tolerance.herschel",
+   "file": "invalid/negative_tolerance.qalib",
    "code": "MALFORMED",
    "why": "negative match tolerance"
   },
   {
-   "file": "invalid/n_calibration_too_large.herschel",
+   "file": "invalid/n_calibration_too_large.qalib",
    "code": "MALFORMED",
    "why": "an integer above 2^31 - 1"
   },
   {
-   "file": "invalid/shape_too_large.herschel",
+   "file": "invalid/shape_too_large.qalib",
    "code": "MALFORMED",
    "why": "an array dimension of 2^70"
   },
   {
-   "file": "invalid/nested_too_deep.herschel",
+   "file": "invalid/nested_too_deep.qalib",
    "code": "MALFORMED",
    "why": "values nested more than 64 deep"
   },
   {
-   "file": "invalid/nested_very_deep.herschel",
+   "file": "invalid/nested_very_deep.qalib",
    "code": "MALFORMED",
    "why": "nesting that would exhaust a recursive parser's stack"
   },
   {
-   "file": "invalid/version_not_ascii.herschel",
+   "file": "invalid/version_not_ascii.qalib",
    "code": "MALFORMED",
    "why": "a full-width digit in the version"
   }
  ],
  "invalid_inputs": [
   {
-   "model": "cases/pls1_sg_snv_region/model.herschel",
+   "model": "cases/pls1_sg_snv_region/model.qalib",
    "input": "invalid/axis_shifted.json",
    "check_axis": true,
    "code": "AXIS_MISMATCH",
    "why": "axis shifted by 0.01 nm"
   },
   {
-   "model": "cases/pls1_sg_snv_region/model.herschel",
+   "model": "cases/pls1_sg_snv_region/model.qalib",
    "input": "invalid/axis_missing.json",
    "check_axis": true,
    "code": "AXIS_MISMATCH",
    "why": "no axis and the check not turned off"
   },
   {
-   "model": "cases/pls1_sg_snv_region/model.herschel",
+   "model": "cases/pls1_sg_snv_region/model.qalib",
    "input": "invalid/short_spectra.json",
    "check_axis": true,
    "code": "SHAPE_MISMATCH",
    "why": "one point short"
   },
   {
-   "model": "cases/pls1_sg_snv_region/model.herschel",
+   "model": "cases/pls1_sg_snv_region/model.qalib",
    "input": "invalid/nan_input.json",
    "check_axis": true,
    "code": "NON_FINITE_INPUT",
    "why": "a NaN value"
   },
   {
-   "model": "cases/pls1_sg_snv_region/model.herschel",
+   "model": "cases/pls1_sg_snv_region/model.qalib",
    "input": "invalid/inf_input.json",
    "check_axis": false,
    "code": "NON_FINITE_INPUT",
    "why": "an infinite value"
   },
   {
-   "model": "invalid/msc_reference.herschel",
+   "model": "invalid/msc_reference.qalib",
    "input": "invalid/degenerate_msc.json",
    "check_axis": true,
    "code": "DEGENERATE_SPECTRUM",

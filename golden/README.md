@@ -1,6 +1,6 @@
 # Golden files
 
-The conformance suite for every Herschel runtime (model-format spec §12). A runtime conforms
+The conformance suite for every Qalib runtime (model-format spec §12). A runtime conforms
 when it reproduces every case within the tolerance in `index.json`, and refuses every invalid
 file and input with the listed error code.
 
@@ -13,7 +13,7 @@ file and input with the listed error code.
   - `valid_files`: files that must load.
   - `invalid_files`: files that must be refused, with their `code`.
   - `invalid_inputs`: a model, an input and `check_axis`; applying must fail with `code`.
-- `cases/<name>/model.herschel`: the model file.
+- `cases/<name>/model.qalib`: the model file.
 - `cases/<name>/input.json`: `{"spectra": array, "axis": array}`, using the model file's array
   encoding (§1). Each input includes a constant spectrum and a spectrum with an unexpected band.
 - `cases/<name>/expected.json` holds:

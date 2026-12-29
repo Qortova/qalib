@@ -8,10 +8,10 @@ import numpy as np
 import pytest
 from numpy.testing import assert_allclose
 
-import herschel as hs
-from herschel._format import DIGEST_END, DIGEST_START, ModelFileError, seal
-from herschel.models import PCA, PCR, PLS, PLSDA
-from herschel.preprocessing import (
+import qalib as ql
+from qalib._format import DIGEST_END, DIGEST_START, ModelFileError, seal
+from qalib.models import PCA, PCR, PLS, PLSDA
+from qalib.preprocessing import (
     MSC,
     SNV,
     Autoscale,
@@ -20,7 +20,7 @@ from herschel.preprocessing import (
     RegionSelect,
     SavitzkyGolay,
 )
-from herschel.runtime import loads
+from qalib.runtime import loads
 
 WL = np.arange(1100.0, 1400.0, 2.0)  # 150 points
 
@@ -45,22 +45,22 @@ def close(a, b):
 
 PIPELINES = {
     "pls_sg_snv_region": (
-        lambda: hs.SpectralPipeline(
+        lambda: ql.SpectralPipeline(
             [("sg", SavitzkyGolay(15, 2, 1)), ("snv", SNV()),
              ("region", RegionSelect([(1150, 1250), (1300, 1350)]))],
-            model=PLS(5), axis=hs.Axis(WL)), 1),
+            model=PLS(5), axis=ql.Axis(WL)), 1),
     "pls2_msc_autoscale_simpls": (
-        lambda: hs.SpectralPipeline([("msc", MSC()), ("scale", Autoscale())],
+        lambda: ql.SpectralPipeline([("msc", MSC()), ("scale", Autoscale())],
                                     model=PLS(4, algorithm="simpls", scale_y=True),
-                                    axis=hs.Axis(WL)), 3),
+                                    axis=ql.Axis(WL)), 3),
     "pca_detrend_center": (
-        lambda: hs.SpectralPipeline([("detrend", Detrend(2)), ("centre", MeanCenter())],
-                                    model=PCA(4), axis=hs.Axis(WL)), 0),
+        lambda: ql.SpectralPipeline([("detrend", Detrend(2)), ("centre", MeanCenter())],
+                                    model=PCA(4), axis=ql.Axis(WL)), 0),
     "pcr_sg_mirror_truncate": (
-        lambda: hs.SpectralPipeline(
+        lambda: ql.SpectralPipeline(
             [("sg", SavitzkyGolay(11, 3, 2, edges="mirror")),
              ("sg2", SavitzkyGolay(5, 1, edges="truncate"))],
-            model=PCR(3), axis=hs.Axis(WL)), 1),
+            model=PCR(3), axis=ql.Axis(WL)), 1),
 }
 
 
@@ -75,7 +75,7 @@ def fit(name):
 @pytest.mark.parametrize("name", list(PIPELINES))
 def test_round_trip_matches_the_authoring_pipeline(name):
     pipe, _ = fit(name)
-    model = loads(hs.dumps_model(pipe))
+    model = loads(ql.dumps_model(pipe))
     Xnew, _ = data(n=20, seed=9)
     r = model.apply(Xnew, axis=WL)
     d = pipe.diagnose(Xnew)
@@ -94,8 +94,8 @@ def test_round_trip_matches_the_authoring_pipeline(name):
 def test_plsda_round_trip_with_string_labels():
     X, y = data()
     labels = np.array(["low", "mid", "high"])[np.digitize(y, [3.3, 6.6])]
-    pipe = hs.SpectralPipeline([("snv", SNV())], model=PLSDA(4), axis=WL).fit(X, labels)
-    r = loads(hs.dumps_model(pipe)).apply(X, axis=WL)
+    pipe = ql.SpectralPipeline([("snv", SNV())], model=PLSDA(4), axis=WL).fit(X, labels)
+    r = loads(ql.dumps_model(pipe)).apply(X, axis=WL)
     assert list(r.classes) == list(pipe.predict(X))
     close(r.predictions, pipe.model_.pls_.predict(pipe.preprocess(X)))
 
@@ -103,12 +103,12 @@ def test_plsda_round_trip_with_string_labels():
 def test_constant_spectra_agree_between_authoring_and_runtime():
     X, y = data()
     for step in (SNV(), MSC()):
-        pipe = hs.SpectralPipeline([("s", step)], model=PLS(3), axis=WL).fit(X, y)
+        pipe = ql.SpectralPipeline([("s", step)], model=PLS(3), axis=WL).fit(X, y)
         odd = X[:2].copy()
         odd[1] = 0.7
         with pytest.warns(UserWarning, match="Constant"):
             expected = pipe.predict(odd)
-        r = loads(hs.dumps_model(pipe)).apply(odd, axis=WL)
+        r = loads(ql.dumps_model(pipe)).apply(odd, axis=WL)
         close(r.predictions[:, 0], expected)
 
 
@@ -116,7 +116,7 @@ def test_files_are_reproducible_and_self_describing():
     pipe, _ = fit("pls_sg_snv_region")
     kw = {"model_id": "00000000-0000-4000-8000-000000000000", "created": "2026-11-10T00:00:00Z",
           "metadata": {"name": "test", "responses": [{"name": "fat", "unit": "%"}]}}
-    a, b = hs.dumps_model(pipe, **kw), hs.dumps_model(pipe, **kw)
+    a, b = ql.dumps_model(pipe, **kw), ql.dumps_model(pipe, **kw)
     assert a == b and a.startswith(b'{"sha256":"')
     m = loads(a)
     assert m.responses == ["fat"] and m.sha256 == a[DIGEST_START:DIGEST_END].decode()
@@ -125,14 +125,14 @@ def test_files_are_reproducible_and_self_describing():
 
 def test_save_and_load(tmp_path):
     pipe, X = fit("pca_detrend_center")
-    digest = hs.save_model(pipe, tmp_path / "m.herschel")
-    m = hs.runtime.load(tmp_path / "m.herschel")
+    digest = ql.save_model(pipe, tmp_path / "m.qalib")
+    m = ql.runtime.load(tmp_path / "m.qalib")
     assert m.sha256 == digest
     close(m.apply(X, axis=WL).t2, pipe.diagnose(X).t2)
 
 
 def test_runtime_needs_numpy_only():
-    code = ("import sys, herschel.runtime; "
+    code = ("import sys, qalib.runtime; "
             "sys.exit(int(any(m in sys.modules for m in ('scipy', 'sklearn'))))")
     assert subprocess.run([sys.executable, "-c", code]).returncode == 0
 
@@ -149,7 +149,7 @@ def body_of(data):
 @pytest.fixture(scope="module")
 def good():
     pipe, _ = fit("pls_sg_snv_region")
-    return hs.dumps_model(pipe)
+    return ql.dumps_model(pipe)
 
 
 def code_of(data_or_call):
@@ -211,8 +211,8 @@ def test_input_errors(good):
 def test_degenerate_msc_spectrum():
     ref = np.array([0.0, 1.0, 2.0, 3.0])
     X = np.vstack([ref + 1, 2 * ref - 1, ref * 0.5, ref + 0.2])
-    pipe = hs.SpectralPipeline([("msc", MSC(reference=ref))], model=PCA(1)).fit(X)
-    m = loads(hs.dumps_model(pipe))
+    pipe = ql.SpectralPipeline([("msc", MSC(reference=ref))], model=PCA(1)).fit(X)
+    m = loads(ql.dumps_model(pipe))
     assert code_of(lambda: m.apply([[1.0, -1.0, -1.0, 1.0]], check_axis=False)) == \
         "DEGENERATE_SPECTRUM"
 
@@ -221,7 +221,7 @@ def test_degenerate_msc_spectrum():
 
 
 def test_cv_limit_is_the_conformal_order_statistic():
-    from herschel.diagnostics import cv_limit
+    from qalib.diagnostics import cv_limit
 
     v = np.arange(1.0, 20.0)  # 19 values: k = ceil(0.95 * 20) = 19
     assert cv_limit(v[::-1], 0.95) == 19.0
@@ -231,22 +231,22 @@ def test_cv_limit_is_the_conformal_order_statistic():
 
 
 def test_cv_limits_fit_store_and_round_trip():
-    from herschel.diagnostics import cv_limit
-    from herschel.validation import ContiguousBlocks
+    from qalib.diagnostics import cv_limit
+    from qalib.validation import ContiguousBlocks
 
     X, y = data()
-    pipe = hs.SpectralPipeline([("snv", SNV())], model=PLS(3), axis=WL,
+    pipe = ql.SpectralPipeline([("snv", SNV())], model=PLS(3), axis=WL,
                                limits_cv=ContiguousBlocks(5)).fit(X, y)
     assert pipe.cv_t2_.shape == (50,) and pipe.cv_q_.shape == (50,)
     assert pipe.cv_q_limit_[0.95] == cv_limit(pipe.cv_q_, 0.95)
     # Each cross-validated value comes from a model fitted without that spectrum.
     for train, test in ContiguousBlocks(5).split(X):
-        fold = hs.SpectralPipeline([("snv", SNV())], model=PLS(3), axis=WL).fit(X[train], y[train])
+        fold = ql.SpectralPipeline([("snv", SNV())], model=PLS(3), axis=WL).fit(X[train], y[train])
         close(pipe.cv_q_[test], fold.diagnose(X[test]).q)
         break
     d = pipe.diagnose(X[:5], limits="cross-validated")
     assert d.limits == "cross-validated" and d.q_limit == pipe.cv_q_limit_
-    m = loads(hs.dumps_model(pipe))
+    m = loads(ql.dumps_model(pipe))
     assert list(m.limit_sets) == ["theoretical", "cross-validated"]
     assert m.default_limits == "theoretical" and m.q_limit == pipe.q_limit_
     r = m.apply(X[:5], axis=WL)
@@ -256,13 +256,13 @@ def test_cv_limits_fit_store_and_round_trip():
 
 @pytest.mark.filterwarnings("ignore::UserWarning")
 def test_cv_limits_hold_their_coverage_on_gaussian_data():
-    from herschel.validation import ContiguousBlocks
+    from qalib.validation import ContiguousBlocks
 
     rng = np.random.default_rng(3)
     sd = np.array([5.0, 3.0, 1.0, 0.5, 0.4, 0.3, 0.2, 0.1])
     exceed, reps = 0, 200
     for _ in range(reps):
         X = rng.normal(size=(41, 8)) * sd
-        pipe = hs.SpectralPipeline(model=PCA(2), limits_cv=ContiguousBlocks(10)).fit(X[:40])
+        pipe = ql.SpectralPipeline(model=PCA(2), limits_cv=ContiguousBlocks(10)).fit(X[:40])
         exceed += pipe.diagnose(X[40:], limits="cross-validated").q[0] > pipe.cv_q_limit_[0.95]
     assert exceed / reps < 0.09  # nominal 5 %; a conformal limit is conservative

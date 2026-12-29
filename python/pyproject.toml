@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "herschel"
+name = "qalib"
 dynamic = ["version"]
 description = "Open chemometrics for spectroscopy: PCA, PLS and their diagnostics, with an open model file that runs in Python and C#."
 readme = "README.md"
@@ -18,8 +18,8 @@ license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Khaled Hawas" }]
 
 [project.urls]
-Repository = "https://github.com/Qortova/herschel"
-Changelog = "https://github.com/Qortova/herschel/blob/main/CHANGELOG.md"
+Repository = "https://github.com/Qortova/qalib"
+Changelog = "https://github.com/Qortova/qalib/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
@@ -27,10 +27,10 @@ parity = ["openpyxl>=3.1"]
 docs = ["sphinx>=8", "myst-parser>=4", "pydata-sphinx-theme>=0.16", "numpydoc>=1.8"]
 
 [tool.hatch.version]
-path = "src/herschel/__init__.py"
+path = "src/qalib/__init__.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/herschel"]
+packages = ["src/qalib"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

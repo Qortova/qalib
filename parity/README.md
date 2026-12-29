@@ -1,6 +1,6 @@
 # Parity
 
-Herschel's results compared with open implementations and with published results. The open
+Qalib's results compared with open implementations and with published results. The open
 implementations (scikit-learn, R `pls`, R `mdatools`) are run as black boxes: they are called,
 never read or translated (decision D-003).
 
@@ -26,4 +26,4 @@ curl -o .cache/datasets/tecator/tecator.txt https://lib.stat.cmu.edu/datasets/te
 python/.venv/Scripts/python -I parity/run_parity.py      # writes parity/reports/
 ```
 
-Set `HERSCHEL_RSCRIPT` if `Rscript` is not on the path.
+Set `QALIB_RSCRIPT` if `Rscript` is not on the path.

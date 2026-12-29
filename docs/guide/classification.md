@@ -7,16 +7,16 @@
 ```python
 from sklearn.model_selection import cross_val_score
 
-from herschel.models import PLSDA
-from herschel.validation import Interleaved
+from qalib.models import PLSDA
+from qalib.validation import Interleaved
 
 labels = np.array(["pure", "blended"])[rng.integers(0, 2, len(X))]
 X_mix = X + 0.02 * np.outer(labels == "blended", band(1620, 15))
 
-classifier = hs.SpectralPipeline(
+classifier = ql.SpectralPipeline(
     steps=[("sg", SavitzkyGolay(window=15, polyorder=2, deriv=1)), ("snv", SNV())],
     model=PLSDA(n_components=4),
-    axis=hs.Axis(wavelengths, unit="nm"),
+    axis=ql.Axis(wavelengths, unit="nm"),
 )
 accuracy = cross_val_score(classifier, X_mix[:100], labels[:100], cv=Interleaved(10))
 print(f"cross-validated accuracy {accuracy.mean():.2f}")
@@ -40,10 +40,10 @@ Give `y` one column per response, and one model predicts them all:
 
 ```python
 Y = np.column_stack([protein, moisture])
-both = hs.SpectralPipeline(
-    steps=[("snv", SNV())], model=PLS(n_components=4), axis=hs.Axis(wavelengths, unit="nm")
+both = ql.SpectralPipeline(
+    steps=[("snv", SNV())], model=PLS(n_components=4), axis=ql.Axis(wavelengths, unit="nm")
 ).fit(X[:100], Y[:100])
-print("RMSEP:", hs.metrics.rmsep(Y[100:], both.predict(X[100:])).round(3))
+print("RMSEP:", ql.metrics.rmsep(Y[100:], both.predict(X[100:])).round(3))
 ```
 
 ```text
@@ -57,10 +57,10 @@ If the responses have very different scales, use `PLS(..., scale_y=True)`. Other
 A PCA model needs no reference values. It learns what normal spectra look like and flags those that differ:
 
 ```python
-from herschel.models import PCA
+from qalib.models import PCA
 
-monitor = hs.SpectralPipeline(
-    steps=[("snv", SNV())], model=PCA(n_components=3), axis=hs.Axis(wavelengths, unit="nm")
+monitor = ql.SpectralPipeline(
+    steps=[("snv", SNV())], model=PCA(n_components=3), axis=ql.Axis(wavelengths, unit="nm")
 ).fit(X_cal)
 print("scores:", monitor.transform(X_new).shape)
 print("outlier:", monitor.diagnose(X_new).outlier)

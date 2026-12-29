@@ -1,6 +1,6 @@
 # Validation: cross-validation, figures of merit, number of components
 
-`herschel.validation`, `herschel.metrics`
+`qalib.validation`, `qalib.metrics`
 
 ## Cross-validation splits
 
@@ -40,7 +40,7 @@ With repeated random subsets, PRESS is averaged over the repeats.
 | R², Q² | $1 - \sum(\hat y - y)^2 / \sum (y - \bar y)^2$ |
 
 Other sources sometimes call RMSEP "SEP" (the Tecator documentation does, for example);
-Herschel keeps the two names apart.
+Qalib keeps the two names apart.
 
 ## Choosing the number of components
 

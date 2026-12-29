@@ -5,7 +5,7 @@
 `save_model` writes one file with everything needed to use the model: the axis, the preprocessing, the model and its limits.
 
 ```python
-digest = hs.save_model(pipe, "protein.herschel", metadata={
+digest = ql.save_model(pipe, "protein.qalib", metadata={
     "name": "Protein in powder",
     "description": "Simulated data, user guide",
     "responses": [{"name": "protein", "unit": "%"}],
@@ -25,12 +25,12 @@ A model file can't be turned back into a pipeline. Keep your script and data if 
 
 ## Using it in Python
 
-`herschel.runtime` imports only NumPy, which keeps start-up light on an instrument PC.
+`qalib.runtime` imports only NumPy, which keeps start-up light on an instrument PC.
 
 ```python
-import herschel.runtime as runtime
+import qalib.runtime as runtime
 
-model = runtime.load("protein.herschel")
+model = runtime.load("protein.qalib")
 print(model.type, model.n_components, model.responses, model.metadata["name"])
 
 result = model.apply(X_new, axis=wavelengths)

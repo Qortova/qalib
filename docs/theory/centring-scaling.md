@@ -1,6 +1,6 @@
 # Mean-centring and autoscaling
 
-`herschel.preprocessing.MeanCenter()`, `Autoscale(ddof=1)` · model-file steps `center`, `autoscale`
+`qalib.preprocessing.MeanCenter()`, `Autoscale(ddof=1)` · model-file steps `center`, `autoscale`
 
 ## What they do
 

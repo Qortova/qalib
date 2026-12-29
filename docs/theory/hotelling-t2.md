@@ -1,6 +1,6 @@
 # Hotelling's T², its limits and leverage
 
-`model.hotelling_t2(X)`, `model.leverage(X)`, `herschel.diagnostics.t2_limit(...)`
+`model.hotelling_t2(X)`, `model.leverage(X)`, `qalib.diagnostics.t2_limit(...)`
 
 ## What it measures
 
@@ -23,7 +23,7 @@ $[\mathbf{1}, T]$. Over the calibration samples, T² sums to exactly $A(n-1)$.
 
 ## Limits
 
-Herschel offers four 95 % (or any $c$) limits, after Tracy, Young & Mason (1992):
+Qalib offers four 95 % (or any $c$) limits, after Tracy, Young & Mason (1992):
 
 | Method | Limit | Use |
 |---|---|---|
@@ -55,7 +55,7 @@ Herschel offers four 95 % (or any $c$) limits, after Tracy, Young & Mason (1992)
   observations.
 
 In the parity reports, T² agrees with R `mdatools` for calibration and test spectra. Its limit
-equals Herschel's `f`, and Herschel's default is $(n+1)/n$ larger. On real spectra (left out and
+equals Qalib's `f`, and Qalib's default is $(n+1)/n$ larger. On real spectra (left out and
 refitted), all theoretical T² limits are exceeded by more than 5 % at higher component counts:
 up to 17 % on mango.
 

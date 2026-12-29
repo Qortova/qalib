@@ -7,15 +7,15 @@
 
 Values are used as `float64`. Missing values (`NaN`) and infinities are an error, so remove or fill them first.
 
-Herschel uses the spectra as you give them. It does not convert reflectance to absorbance: if you want absorbance, compute `-np.log10(reflectance)` yourself, and do the same wherever the model is used.
+Qalib uses the spectra as you give them. It does not convert reflectance to absorbance: if you want absorbance, compute `-np.log10(reflectance)` yourself, and do the same wherever the model is used.
 
 ## The axis
 
 An `Axis` holds the position of every point and its unit: `"nm"`, `"um"`, `"cm-1"` or `"index"`. Values must be strictly increasing or strictly decreasing.
 
 ```python
-print(hs.Axis(wavelengths, unit="nm"))
-print(hs.Axis(1e7 / wavelengths, unit="cm-1"))
+print(ql.Axis(wavelengths, unit="nm"))
+print(ql.Axis(1e7 / wavelengths, unit="cm-1"))
 ```
 
 ```text
@@ -30,7 +30,7 @@ The axis lets you select regions in real units, and it is stored in the model fi
 If you scanned each sample several times, the scans of one sample must stay together in cross-validation. Otherwise the model is tested on samples it has already seen, and the error looks better than it is. Pass a `groups` array with one label per spectrum:
 
 ```python
-from herschel.validation import ContiguousBlocks
+from qalib.validation import ContiguousBlocks
 
 sample_id = np.repeat(np.arange(5), 2)  # 5 samples, 2 scans each
 for train, test in ContiguousBlocks(5).split(np.zeros((10, 1)), groups=sample_id):

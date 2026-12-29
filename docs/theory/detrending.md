@@ -1,6 +1,6 @@
 # Detrending
 
-`herschel.preprocessing.Detrend(order=2)` · model-file step `detrend`
+`qalib.preprocessing.Detrend(order=2)` · model-file step `detrend`
 
 ## What it does
 

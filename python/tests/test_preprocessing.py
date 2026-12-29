@@ -9,8 +9,8 @@ import pytest
 from numpy.testing import assert_allclose
 from scipy.signal import savgol_filter
 
-from herschel import Axis
-from herschel.preprocessing import (
+from qalib import Axis
+from qalib.preprocessing import (
     MSC,
     SNV,
     Autoscale,
@@ -19,7 +19,7 @@ from herschel.preprocessing import (
     RegionSelect,
     SavitzkyGolay,
 )
-from herschel.preprocessing._savgol import savgol_operators
+from qalib.preprocessing._savgol import savgol_operators
 
 RNG = np.random.default_rng(20261110)
 

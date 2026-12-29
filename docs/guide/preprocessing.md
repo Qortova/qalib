@@ -18,16 +18,16 @@ The models centre `X` and `y` themselves, so you don't need `MeanCenter` before 
 Steps run in the order you list them. Each has a name of your choice, which you use to set its parameters later.
 
 ```python
-from herschel.preprocessing import RegionSelect, SavitzkyGolay
+from qalib.preprocessing import RegionSelect, SavitzkyGolay
 
-pipe = hs.SpectralPipeline(
+pipe = ql.SpectralPipeline(
     steps=[
         ("sg", SavitzkyGolay(window=15, polyorder=2, deriv=1)),
         ("snv", SNV()),
         ("region", RegionSelect([(1300, 1650)])),
     ],
     model=PLS(n_components=3),
-    axis=hs.Axis(wavelengths, unit="nm"),
+    axis=ql.Axis(wavelengths, unit="nm"),
 ).fit(X_cal, y_cal)
 
 print(pipe.axis_)

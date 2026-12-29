@@ -1,4 +1,4 @@
-"""scikit-learn's own estimator checks, run on every Herschel estimator.
+"""scikit-learn's own estimator checks, run on every Qalib estimator.
 
 Parameters are chosen so the estimators accept the small arrays the checks use; defaults are
 exercised in the other test files. The few checks a method cannot pass by definition are listed
@@ -7,9 +7,9 @@ in EXPECTED_FAILURES, each with its reason, and recorded in docs/decisions.md (D
 
 from sklearn.utils.estimator_checks import parametrize_with_checks
 
-from herschel import SpectralPipeline
-from herschel.models import PCA, PCR, PLS, PLSDA
-from herschel.preprocessing import (
+from qalib import SpectralPipeline
+from qalib.models import PCA, PCR, PLS, PLSDA
+from qalib.preprocessing import (
     MSC,
     SNV,
     Autoscale,

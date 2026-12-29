@@ -1,6 +1,6 @@
 # Region selection
 
-`herschel.preprocessing.RegionSelect(regions)` · model-file step `region`
+`qalib.preprocessing.RegionSelect(regions)` · model-file step `region`
 
 ## What it does
 

@@ -10,10 +10,10 @@ from pathlib import Path
 
 import numpy as np
 
-import herschel as hs
-from herschel.models import PLS
-from herschel.preprocessing import SNV, SavitzkyGolay
-from herschel.validation import ContiguousBlocks, cross_validate_components, select_n_components
+import qalib as ql
+from qalib.models import PLS
+from qalib.preprocessing import SNV, SavitzkyGolay
+from qalib.validation import ContiguousBlocks, cross_validate_components, select_n_components
 
 
 def load_tecator(path):
@@ -28,7 +28,7 @@ def main(path):
     # 1. Data. The documentation asks for sets C + M (1-172) to calibrate and T (173-215) to test.
     X, Y = load_tecator(path)
     fat = Y[:, 1]
-    axis = hs.Axis(np.linspace(850, 1050, 100), unit="nm")
+    axis = ql.Axis(np.linspace(850, 1050, 100), unit="nm")
     cal, test = slice(0, 172), slice(172, 215)
 
     # 2. Compare two preprocessing chains by cross-validation on the calibration set only.
@@ -40,7 +40,7 @@ def main(path):
     cv = ContiguousBlocks(10)
     best = None
     for name, steps in candidates.items():
-        pipe = hs.SpectralPipeline(steps, model=PLS(15), axis=axis)
+        pipe = ql.SpectralPipeline(steps, model=PLS(15), axis=axis)
         res = cross_validate_components(pipe, X[cal], fat[cal], cv=cv)
         a = select_n_components(res, rule="onesigma")
         print(f"{name:26s} components {a:2d}  RMSECV {res.rmsecv[a - 1, 0]:.3f} %")
@@ -50,13 +50,13 @@ def main(path):
     print(f"Chosen: {name}, {n_comp} components")
 
     # 3. Fit the chosen model, with cross-validated limits beside the theoretical ones.
-    pipe = hs.SpectralPipeline(candidates[name], model=PLS(n_comp), axis=axis, limits_cv=cv)
+    pipe = ql.SpectralPipeline(candidates[name], model=PLS(n_comp), axis=axis, limits_cv=cv)
     pipe.fit(X[cal], fat[cal])
 
     # 4. Test once, on set T.
     pred = pipe.predict(X[test])
-    print(f"RMSEP on T: {hs.metrics.rmsep(fat[test], pred):.3f} %   "
-          f"bias {hs.metrics.bias(fat[test], pred):+.3f} %")
+    print(f"RMSEP on T: {ql.metrics.rmsep(fat[test], pred):.3f} %   "
+          f"bias {ql.metrics.bias(fat[test], pred):+.3f} %")
 
     # 5. Diagnostics: is each test spectrum like the calibration spectra?
     for limits in ("theoretical", "cross-validated"):
@@ -65,15 +65,15 @@ def main(path):
               f"flagged {int(d.outlier.sum())} of {len(d.outlier)}")
 
     # 6. Save the model and apply it with the runtime (NumPy only), as an instrument would.
-    out = Path(".cache") / "tecator_fat.herschel"
+    out = Path(".cache") / "tecator_fat.qalib"
     out.parent.mkdir(exist_ok=True)
-    digest = hs.save_model(pipe, out, metadata={"name": "Fat in meat (Tecator)",
+    digest = ql.save_model(pipe, out, metadata={"name": "Fat in meat (Tecator)",
                                                 "responses": [{"name": "fat", "unit": "%"}]})
-    model = hs.runtime.load(out)
+    model = ql.runtime.load(out)
     r = model.apply(X[test], axis=axis.values)
     print(f"Saved {out} (SHA-256 {digest[:12]}...); runtime and pipeline agree: "
           f"{np.allclose(r.predictions[:, 0], pred, rtol=1e-12)}")
-    return {"name": name, "components": n_comp, "rmsep": hs.metrics.rmsep(fat[test], pred)}
+    return {"name": name, "components": n_comp, "rmsep": ql.metrics.rmsep(fat[test], pred)}
 
 
 if __name__ == "__main__":

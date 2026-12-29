@@ -1,27 +1,27 @@
 # Running models in C#
 
-`Herschel.Runtime` applies model files to spectra. It has no dependencies and targets .NET Standard 2.0 and .NET 10, so it also runs on .NET Framework (tested on 4.8). Models are built in Python; see [Saving and using a model](deploying.md).
+`Qalib.Runtime` applies model files to spectra. It has no dependencies and targets .NET Standard 2.0 and .NET 10, so it also runs on .NET Framework (tested on 4.8). Models are built in Python; see [Saving and using a model](deploying.md).
 
 ## Install
 
 The package is not on NuGet yet. Reference the project from a clone of the repository:
 
 ```
-dotnet add reference path/to/herschel/dotnet/src/Herschel.Runtime/Herschel.Runtime.csproj
+dotnet add reference path/to/qalib/dotnet/src/Qalib.Runtime/Qalib.Runtime.csproj
 ```
 
 ## A complete program
 
-This program loads the `protein.herschel` file from the previous page. To stay short, it makes up a flat spectrum; in your program the spectrum comes from the instrument.
+This program loads the `protein.qalib` file from the previous page. To stay short, it makes up a flat spectrum; in your program the spectrum comes from the instrument.
 
 ```csharp
 using System;
 using System.Linq;
-using Herschel.Runtime;
+using Qalib.Runtime;
 
 try
 {
-    var model = HerschelModel.Load("protein.herschel");
+    var model = QalibModel.Load("protein.qalib");
     Console.WriteLine($"{model.Name}: {model.ModelType}, {model.NComponents} components, {model.NPoints} points");
 
     double[] axis = model.Axis.ToArray();                          // use your instrument's axis here
@@ -44,7 +44,7 @@ The flat spectrum looks like no calibration sample, so it is reported as an outl
 
 ## Loading
 
-`HerschelModel.Load` takes a path, a `Stream` or a `byte[]`, and verifies the SHA-256 digest every time. Load a model once and keep it. A loaded model does not change, so several threads can share it.
+`QalibModel.Load` takes a path, a `Stream` or a `byte[]`, and verifies the SHA-256 digest every time. Load a model once and keep it. A loaded model does not change, so several threads can share it.
 
 `model.Sha256` identifies the file. Log it with each result to record which model produced it.
 

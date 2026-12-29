@@ -1,14 +1,14 @@
-# herschel
+# qalib
 
 Chemometrics for spectroscopy: preprocessing, PCA, PLS, PCR and PLS-DA, with Hotelling's T² and Q residuals to tell you when a sample lies outside what a model has learned. Models are saved as an open, versioned file that runs in Python and C#.
 
-Pipelines, models and preprocessing steps are scikit-learn estimators. `herschel.runtime`, which applies saved models, imports only NumPy.
+Pipelines, models and preprocessing steps are scikit-learn estimators. `qalib.runtime`, which applies saved models, imports only NumPy.
 
 ```python
 import numpy as np
-import herschel as hs
-from herschel.models import PLS
-from herschel.preprocessing import SNV
+import qalib as ql
+from qalib.models import PLS
+from qalib.preprocessing import SNV
 
 # Simulated spectra: protein, moisture and starch bands, with light scatter and noise.
 rng = np.random.default_rng(0)
@@ -20,16 +20,16 @@ X += 0.01 * np.outer(100 - protein - moisture, bands[2])
 X = rng.normal(1, 0.1, (120, 1)) * X + rng.normal(0, 0.002, X.shape)
 
 # Fit on 80 samples, predict 40 new ones.
-pipe = hs.SpectralPipeline(
+pipe = ql.SpectralPipeline(
     steps=[("snv", SNV())],
     model=PLS(n_components=3),
-    axis=hs.Axis(wavelengths, unit="nm"),
+    axis=ql.Axis(wavelengths, unit="nm"),
 ).fit(X[:80], protein[:80])
-print(f"RMSEP {hs.metrics.rmsep(protein[80:], pipe.predict(X[80:])):.2f} % protein")
+print(f"RMSEP {ql.metrics.rmsep(protein[80:], pipe.predict(X[80:])):.2f} % protein")
 
 # Save the model, then apply the file with the runtime.
-hs.save_model(pipe, "protein.herschel")
-result = hs.runtime.load("protein.herschel").apply(X[80:], axis=wavelengths)
+ql.save_model(pipe, "protein.qalib")
+result = ql.runtime.load("protein.qalib").apply(X[80:], axis=wavelengths)
 print("First prediction:", result.predictions[0].round(1), "outlier:", result.outlier()[0])
 ```
 

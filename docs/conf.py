@@ -1,13 +1,13 @@
-"""Sphinx configuration for the Herschel documentation.
+"""Sphinx configuration for the Qalib documentation.
 
 Build: python -m sphinx -b html docs docs/_build/html   (from the repository root, with the
 python/ environment's `docs` extra installed).
 """
 
-import herschel
+import qalib
 
-project = "Herschel"
-release = version = herschel.__version__
+project = "Qalib"
+release = version = qalib.__version__
 copyright = "2026 Qortova"
 
 extensions = [
@@ -37,5 +37,5 @@ numpydoc_show_inherited_class_members = False
 numpydoc_validation_checks = set()
 
 html_theme = "pydata_sphinx_theme"
-html_title = "Herschel"
+html_title = "Qalib"
 html_theme_options = {"navigation_depth": 2, "show_toc_level": 2}

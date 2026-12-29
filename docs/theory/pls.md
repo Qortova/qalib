@@ -1,6 +1,6 @@
 # Partial least squares regression (PLS)
 
-`herschel.models.PLS(n_components=2, algorithm="nipals", center=True, scale_y=False)` · model
+`qalib.models.PLS(n_components=2, algorithm="nipals", center=True, scale_y=False)` · model
 type `pls`
 
 ## What it does
@@ -75,7 +75,7 @@ In the parity reports:
   $7 \times 10^{-10}$ or better, and with `simpls` within $10^{-6}$ on all five datasets.
 - The exception is SIMPLS beyond 12 components on Tecator, where the coefficients reach about
   1,600. There both SIMPLS implementations drift from the exact NIPALS answer, R's further than
-  Herschel's.
+  Qalib's.
 
 ## References
 

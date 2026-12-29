@@ -7,10 +7,10 @@ from sklearn.base import clone
 from sklearn.cross_decomposition import PLSRegression
 from sklearn.model_selection import KFold, cross_val_predict, cross_val_score
 
-import herschel as hs
-from herschel.models import PCA, PCR, PLS, PLSDA
-from herschel.preprocessing import MSC, SNV, RegionSelect, SavitzkyGolay
-from herschel.validation import (
+import qalib as ql
+from qalib.models import PCA, PCR, PLS, PLSDA
+from qalib.preprocessing import MSC, SNV, RegionSelect, SavitzkyGolay
+from qalib.validation import (
     ContiguousBlocks,
     CVResult,
     Interleaved,
@@ -39,10 +39,10 @@ def nir_like(n=60, seed=0):
 
 
 def make_pipe(**kw):
-    return hs.SpectralPipeline(
+    return ql.SpectralPipeline(
         steps=[("sg", SavitzkyGolay(9, 2, 1, edges="truncate")), ("snv", SNV()),
                ("region", RegionSelect([(1150, 1250)]))],
-        model=PLS(4), axis=hs.Axis(WL), **kw)
+        model=PLS(4), axis=ql.Axis(WL), **kw)
 
 
 def test_pipeline_equals_manual_chain():
@@ -84,10 +84,10 @@ def test_pipeline_diagnostics_flag_an_unusual_spectrum():
 
 def test_pipeline_model_types():
     X, y = nir_like()
-    pca = hs.SpectralPipeline([("snv", SNV())], model=PCA(3)).fit(X)
+    pca = ql.SpectralPipeline([("snv", SNV())], model=PCA(3)).fit(X)
     assert pca.transform(X).shape == (60, 3) and not hasattr(pca, "predict")
     labels = np.where(y > 5, "high", "low")
-    da = hs.SpectralPipeline([("snv", SNV())], model=PLSDA(3)).fit(X, labels)
+    da = ql.SpectralPipeline([("snv", SNV())], model=PLSDA(3)).fit(X, labels)
     assert set(da.classes_) == {"high", "low"} and da.score(X, labels) > 0.8
 
 
@@ -147,7 +147,7 @@ def test_rmsecv_matches_sklearn_cross_val_predict():
 
 def test_cv_refits_preprocessing_in_every_fold():
     X, y = nir_like()
-    pipe = hs.SpectralPipeline([("msc", MSC())], model=PLS(3))
+    pipe = ql.SpectralPipeline([("msc", MSC())], model=PLS(3))
     res = cross_validate_components(pipe, X, y, cv=ContiguousBlocks(4))
     manual = np.empty(60)
     for train, test in ContiguousBlocks(4).split(X):
@@ -199,7 +199,7 @@ def test_selection_on_real_cv():
 
 
 def test_rmsec_and_sec_differ_only_by_their_divisor():
-    from herschel import metrics
+    from qalib import metrics
 
     X, y = nir_like()
     yhat = PLS(4).fit(X, y).predict(X)
@@ -214,7 +214,7 @@ def test_a_fold_fit_gives_the_same_model_as_a_full_fit(model):
     rng = np.random.default_rng(4)
     X = rng.normal(size=(40, 4)) @ rng.normal(size=(4, 30)) + 0.05 * rng.normal(size=(40, 30))
     y = np.repeat(["a", "b"], 20) if isinstance(model, PLSDA) else X[:, 0]
-    pipe = hs.SpectralPipeline([("snv", SNV())], model=model)
+    pipe = ql.SpectralPipeline([("snv", SNV())], model=model)
     full, fold = clone(pipe).fit(X, y), clone(pipe)._fit_fold(X, y)
     Xp = full.preprocess(X)
     np.testing.assert_array_equal(fold.preprocess(X), Xp)

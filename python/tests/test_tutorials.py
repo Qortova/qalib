@@ -21,7 +21,7 @@ def _load(name):
 @pytest.mark.skipif(not TECATOR.exists(), reason="Tecator data not downloaded")
 def test_tecator_fat_tutorial(tmp_path, capsys):
     cwd = os.getcwd()
-    os.chdir(tmp_path)  # the tutorial writes .cache/tecator_fat.herschel
+    os.chdir(tmp_path)  # the tutorial writes .cache/tecator_fat.qalib
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")

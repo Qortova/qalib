@@ -66,7 +66,7 @@ jobs:
       - run: python -m pip install build twine
       - run: python -m build python --outdir out/python
       - run: python -m twine check --strict out/python/*
-      - run: dotnet pack dotnet/src/Herschel.Runtime --configuration Release --output out/nuget
+      - run: dotnet pack dotnet/src/Qalib.Runtime --configuration Release --output out/nuget
       - uses: actions/upload-artifact@v7
         with:
           name: python-package
@@ -102,7 +102,7 @@ jobs:
       - name: Tests against the installed package, not the source folder
         working-directory: python
         run: |
-          python -c "import herschel; assert 'site-packages' in herschel.__file__, herschel.__file__"
+          python -c "import qalib; assert 'site-packages' in qalib.__file__, qalib.__file__"
           python -m pytest tests/test_golden.py tests/test_import.py tests/test_modelfile.py tests/test_guide.py
 
   try-nuget:
@@ -122,12 +122,12 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
         run: |
-          model="$PWD/golden/cases/pls_all_steps/model.herschel"
+          model="$PWD/golden/cases/pls_all_steps/model.qalib"
           packages="$PWD/out/nuget"
           dotnet new console --output "$RUNNER_TEMP/try"
           cd "$RUNNER_TEMP/try"
-          dotnet add package Herschel.Runtime --version "$VERSION" --source "$packages"
-          echo 'System.Console.WriteLine(Herschel.Runtime.HerschelModel.Load(args[0]).GetType().FullName);' > Program.cs
+          dotnet add package Qalib.Runtime --version "$VERSION" --source "$packages"
+          echo 'System.Console.WriteLine(Qalib.Runtime.QalibModel.Load(args[0]).GetType().FullName);' > Program.cs
           dotnet run -- "$model"
 
   publish-pypi:

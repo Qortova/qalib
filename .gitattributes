@@ -1,6 +1,6 @@
 * text=auto eol=lf
 
 # Model files are hashed byte for byte: never convert line endings.
-*.herschel binary
+*.qalib binary
 golden/** -text
 datasets/**/*.csv -text

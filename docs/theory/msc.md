@@ -1,6 +1,6 @@
 # Multiplicative scatter correction (MSC)
 
-`herschel.preprocessing.MSC(reference="mean")` · model-file step `msc`
+`qalib.preprocessing.MSC(reference="mean")` · model-file step `msc`
 
 ## What it does
 

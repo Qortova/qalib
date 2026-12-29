@@ -1,6 +1,6 @@
 # Standard normal variate (SNV)
 
-`herschel.preprocessing.SNV(ddof=1)` · model-file step `snv`
+`qalib.preprocessing.SNV(ddof=1)` · model-file step `snv`
 
 ## What it does
 

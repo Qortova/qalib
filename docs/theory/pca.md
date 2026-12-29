@@ -1,6 +1,6 @@
 # Principal component analysis (PCA)
 
-`herschel.models.PCA(n_components=2, algorithm="svd", center=True)` · model type `pca`
+`qalib.models.PCA(n_components=2, algorithm="svd", center=True)` · model type `pca`
 
 ## What it does
 

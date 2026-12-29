@@ -59,7 +59,7 @@ cross-validated  flagged 7 of 50
 
 Here the two are close, because there are many samples and few components. On real data they can differ a lot: in the [tutorial](../tutorials/tecator-fat.md), the theoretical limits flag 10 of 43 test spectra and the cross-validated ones 5.
 
-A 95 % limit needs at least 19 calibration samples and a 99 % limit at least 99. With fewer, Herschel warns and uses the largest value. See [cross-validated limits](../theory/cross-validated-limits.md).
+A 95 % limit needs at least 19 calibration samples and a 99 % limit at least 99. With fewer, Qalib warns and uses the largest value. See [cross-validated limits](../theory/cross-validated-limits.md).
 
 ## The Jackson–Mudholkar warning
 

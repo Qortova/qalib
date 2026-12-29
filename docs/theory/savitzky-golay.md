@@ -1,6 +1,6 @@
 # Savitzky–Golay smoothing and derivatives
 
-`herschel.preprocessing.SavitzkyGolay(window=11, polyorder=2, deriv=0, delta=1.0, edges="interp")`
+`qalib.preprocessing.SavitzkyGolay(window=11, polyorder=2, deriv=0, delta=1.0, edges="interp")`
 · model-file step `savgol`
 
 ## What it does
@@ -22,7 +22,7 @@ $$
 \mathrm{out}_i = \sum_{m=0}^{w-1} \kappa_m\, x_{i-h+m}, \quad h \le i < p - h
 $$
 
-where $e_d$ selects coefficient $d$ and $\delta$ is the point spacing (`delta`). Herschel computes the
+where $e_d$ selects coefficient $d$ and $\delta$ is the point spacing (`delta`). Qalib computes the
 kernel with the positions scaled to $[-1, 1]$, which gives the same kernel and keeps it accurate for
 wide windows and high orders.
 
@@ -50,7 +50,7 @@ arithmetic.
 
 `test_preprocessing.py`:
 
-- Herschel agrees with SciPy's `savgol_filter`, run as a black box, to $10^{-9}$ for the
+- Qalib agrees with SciPy's `savgol_filter`, run as a black box, to $10^{-9}$ for the
   `interp`, `mirror` and `nearest` modes, derivatives 0 to 3, several windows and spacings.
 - Polynomials up to the fitted degree are reproduced exactly, edges included, up to window 201 and
   order 8.

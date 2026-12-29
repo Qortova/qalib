@@ -1,4 +1,4 @@
-"""Check that every file that names Herschel's version names the one being released.
+"""Check that every file that names Qalib's version names the one being released.
 
 Usage: python python/tools/check_release.py 0.1.0 [--dated]
 
@@ -12,8 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 PLACES = {
-    "python/src/herschel/__init__.py": r'^__version__ = "([^"]+)"',
-    "dotnet/src/Herschel.Runtime/Herschel.Runtime.csproj": r"<Version>([^<]+)</Version>",
+    "python/src/qalib/__init__.py": r'^__version__ = "([^"]+)"',
+    "dotnet/src/Qalib.Runtime/Qalib.Runtime.csproj": r"<Version>([^<]+)</Version>",
     "CITATION.cff": r"^version: (\S+)",
     "CHANGELOG.md": r"^## (\S+) \(",
 }

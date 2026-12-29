@@ -1,9 +1,9 @@
-# Herschel v1 specification
+# Qalib v1 specification
 
 Marks such as **[C-n]** (conventions), **[T-n]** (tolerances) and **[F-n]** (file format) refer to
 the [decisions log](decisions.md), which gives the options considered and the reasons.
 
-## 1. What Herschel is
+## 1. What Qalib is
 
 An open-source chemometrics library: it takes spectra, gives predictions, lets you author the
 models, and reports Hotelling's T² and Q residuals. Every method is implemented from the
@@ -53,7 +53,7 @@ One repository, so golden files and the cross-runtime checks live next to every 
 
 ```
 docs/                 spec, decisions log, model-file spec, theory pages, tutorials
-python/               the `herschel` package (src layout), its tests
+python/               the `qalib` package (src layout), its tests
 dotnet/               the C# runtime, its tests (net10.0 and a .NET Framework test host)
 golden/               model files, input spectra and expected outputs shared by all runtimes
 parity/               parity harness (Python + R scripts) and generated reports
@@ -63,7 +63,7 @@ datasets/             dataset registry: source URL, SHA-256, licence, citation (
 
 ## 3. Python API
 
-Python ≥ 3.11; depends on NumPy, SciPy and scikit-learn. The runtime module (`herschel.runtime`)
+Python ≥ 3.11; depends on NumPy, SciPy and scikit-learn. The runtime module (`qalib.runtime`)
 needs NumPy only. Data are `float64`, one spectrum per row: `X` has shape `(n_samples, n_points)`.
 
 ### 3.1 The wavelength axis
@@ -71,7 +71,7 @@ needs NumPy only. Data are `float64`, one spectrum per row: `X` has shape `(n_sa
 Spectra carry an axis (wavelengths, wavenumbers or another unit). scikit-learn passes plain arrays,
 so the axis is handled as follows:
 
-- `herschel.Axis(values, unit)`: strictly monotonic values (increasing or decreasing) and a unit
+- `qalib.Axis(values, unit)`: strictly monotonic values (increasing or decreasing) and a unit
   (`"nm"`, `"um"`, `"cm-1"` or `"index"`).
 - Axis-aware steps take `axis` as a keyword argument of `fit`. `SpectralPipeline` passes it
   automatically and propagates it through the chain (`get_axis_out`, in the spirit of
@@ -79,7 +79,7 @@ so the axis is handled as follows:
 - Used on their own without an axis, axis-aware steps work in column indices. This is also how
   scikit-learn's estimator checks exercise them.
 
-### 3.2 Preprocessing (`herschel.preprocessing`)
+### 3.2 Preprocessing (`qalib.preprocessing`)
 
 All are scikit-learn transformers (`fit`/`transform`, `get_params`/`set_params`, `clone`-safe).
 
@@ -93,7 +93,7 @@ All are scikit-learn transformers (`fit`/`transform`, `get_params`/`set_params`,
 | `Detrend(order=2)` | orthonormal polynomial basis on the axis | Barnes, Dhanoa & Lister (1989) |
 | `RegionSelect(regions)` | resolved index ranges | regions in axis units (inclusive bounds) or column indices |
 
-### 3.3 Models (`herschel.models`)
+### 3.3 Models (`qalib.models`)
 
 | Class | Algorithm | Notes |
 |---|---|---|
@@ -107,7 +107,7 @@ Models centre X and Y themselves by default (`center=True`) [C-5]; Y is not scal
 `x_scores_` (T), `x_loadings_` (P), `x_weights_` (W), `x_rotations_` (R, with T = X R),
 `y_loadings_` (Q), `coef_` (B), `intercept_`, `explained_variance_`.
 
-### 3.4 Diagnostics (`herschel.diagnostics`)
+### 3.4 Diagnostics (`qalib.diagnostics`)
 
 For new or calibration spectra, after the pipeline's preprocessing and the model's centring:
 
@@ -128,17 +128,17 @@ For new or calibration spectra, after the pipeline's preprocessing and the model
 ### 3.5 The pipeline
 
 ```python
-import herschel as hs
-from herschel.preprocessing import SavitzkyGolay, SNV, RegionSelect
-from herschel.models import PLS
-from herschel.validation import ContiguousBlocks, cross_validate_components, select_n_components
+import qalib as ql
+from qalib.preprocessing import SavitzkyGolay, SNV, RegionSelect
+from qalib.models import PLS
+from qalib.validation import ContiguousBlocks, cross_validate_components, select_n_components
 
-pipe = hs.SpectralPipeline(
+pipe = ql.SpectralPipeline(
     steps=[("sg", SavitzkyGolay(window=15, polyorder=2, deriv=1)),
            ("snv", SNV()),
            ("region", RegionSelect([(1150, 1350), (1600, 1800)]))],
     model=PLS(n_components=10),
-    axis=hs.Axis(wavelengths, unit="nm"),
+    axis=ql.Axis(wavelengths, unit="nm"),
 )
 
 cv = cross_validate_components(pipe, X, y, cv=ContiguousBlocks(10), max_components=15)
@@ -147,9 +147,9 @@ pipe.fit(X, y)
 
 y_hat = pipe.predict(X_new)
 d = pipe.diagnose(X_new)        # d.t2, d.q, d.t2_limit[0.95], d.q_limit[0.95], d.leverage, d.scores, d.outlier
-hs.save_model(pipe, "fat.herschel", metadata={"name": "Fat in meat", "responses": [{"name": "fat", "unit": "%"}]})
+ql.save_model(pipe, "fat.qalib", metadata={"name": "Fat in meat", "responses": [{"name": "fat", "unit": "%"}]})
 
-m = hs.runtime.load("fat.herschel")   # verifies the hash; NumPy only
+m = ql.runtime.load("fat.qalib")   # verifies the hash; NumPy only
 r = m.apply(X_new, axis=wavelengths)  # r.predictions, r.t2, r.q, r.t2_limit, r.q_limit
 ```
 
@@ -158,7 +158,7 @@ r = m.apply(X_new, axis=wavelengths)  # r.predictions, r.t2, r.q, r.t2_limit, r.
 every transformer and model, passes `sklearn.utils.estimator_checks` (target: no expected
 failures; any exception is logged in the decisions log with its reason).
 
-### 3.6 Validation (`herschel.validation`)
+### 3.6 Validation (`qalib.validation`)
 
 - Splitters, compatible with scikit-learn's `cv=` arguments and taking `groups` so that replicate
   scans of one sample stay together: `LeaveOneOut()`, `ContiguousBlocks(n_splits)`,
@@ -169,7 +169,7 @@ failures; any exception is logged in the decisions log with its reason).
   predictions.
 - `select_n_components(cv_result, rule=...)` [C-8]. Fitting never chooses the number of
   components on its own.
-- `herschel.metrics`: RMSEC, RMSECV, RMSEP, bias, SEP (bias-corrected), R², Q².
+- `qalib.metrics`: RMSEC, RMSECV, RMSEP, bias, SEP (bias-corrected), R², Q².
 
 ## 4. Model file
 
@@ -177,7 +177,7 @@ The normative specification is [model-format.md](model-format.md): encoding, int
 every step's and model's members and arithmetic, versioning, the procedure for applying a model,
 and the error codes. The format choices are recorded as [F-1]. In short:
 
-- **One UTF-8 JSON file**, extension `.herschel`. Arrays are base64 little-endian float64, so they
+- **One UTF-8 JSON file**, extension `.qalib`. Arrays are base64 little-endian float64, so they
   are bit-exact in every runtime. `NaN` and infinities are not allowed.
 - **Hash.** The file starts with `{"sha256":"` and 64 hex digits: the SHA-256 of the file with
   those digits zeroed. A runtime checks it with a fixed-offset byte comparison; no
@@ -203,7 +203,7 @@ and the error codes. The format choices are recorded as [F-1]. In short:
 
 | Runtime | Package | Notes |
 |---|---|---|
-| Python (reference) | `herschel.runtime`, NumPy only | the authoring pipeline and this runtime must agree [T-1] |
+| Python (reference) | `qalib.runtime`, NumPy only | the authoring pipeline and this runtime must agree [T-1] |
 | C# | NuGet package, `netstandard2.0;net10.0`, no package dependencies | small built-in JSON reader; `System.Security.Cryptography` for SHA-256; immutable, thread-safe model objects; `double[][]` and `double[,]` inputs. Tested on `net10.0` and on .NET Framework 4.8 through the `netstandard2.0` build |
 | Java | later | the same design works with the JDK alone |
 
@@ -215,7 +215,7 @@ by one unit in the last place; arrays are unaffected because they are binary.
 - **Golden files** (`golden/`): model files covering every step type, edge mode and model type,
   input spectra and the reference outputs from the Python runtime. Each runtime's test suite
   compares against them within [T-1]. Negative files cover every error code.
-- **Parity reports** (`parity/`): on each dataset, Herschel against scikit-learn (`PCA`,
+- **Parity reports** (`parity/`): on each dataset, Qalib against scikit-learn (`PCA`,
   `PLSRegression` with `scale=False`), R `pls` (NIPALS, SIMPLS, PCR, cross-validation with the same
   segments) and R `mdatools` (PCA/PLS, T² and Q limits), and against published results. Each report
   lists, per quantity, the largest absolute and relative differences, the tolerance [T-2]/[T-3] and

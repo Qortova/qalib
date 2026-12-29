@@ -1,6 +1,6 @@
 # Q residuals and their limits
 
-`model.q_residuals(X)`, `herschel.diagnostics.q_limit(...)`
+`model.q_residuals(X)`, `qalib.diagnostics.q_limit(...)`
 
 ## What it measures
 
@@ -27,7 +27,7 @@ eigenvalues $\lambda_j$, and $\theta_k = \sum_j \lambda_j^k$.
 
 All three approximate the distribution of $Q = \sum_j \lambda_j z_j^2$ ($z_j$ standard
 normal), which is the model for a new spectrum with Gaussian scores. Jackson–Mudholkar needs
-$h_0 > 0$. Uneven eigenvalues (a few large, many tiny) can make $h_0 \le 0$, and then Herschel
+$h_0 > 0$. Uneven eigenvalues (a few large, many tiny) can make $h_0 \le 0$, and then Qalib
 uses `box-eigenvalues` instead, with a warning, and records the method used (D-013).
 
 ## Conventions

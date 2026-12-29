@@ -6,11 +6,11 @@ Bug reports, questions and corrections to the documentation are welcome. Please 
 
 This is the most useful report of all. Please include:
 
-- what you ran, as a short script if you can, with the versions of Herschel, Python or .NET, and NumPy;
+- what you ran, as a short script if you can, with the versions of Qalib, Python or .NET, and NumPy;
 - what you got, what you expected, and where the expected value comes from (a paper, a textbook example, another program);
 - data that anyone may see. Simulated spectra are ideal. Please don't post confidential spectra or models.
 
-First check [the design decisions](docs/decisions.md). Programs often differ because of a convention, such as dividing by n or by n − 1, and that page lists the ones Herschel uses.
+First check [the design decisions](docs/decisions.md). Programs often differ because of a convention, such as dividing by n or by n − 1, and that page lists the ones Qalib uses.
 
 Report a security problem privately, as described in [SECURITY.md](SECURITY.md).
 
@@ -28,7 +28,7 @@ Run the checks before opening a pull request:
 ```
 pip install -e "./python[dev]"
 cd python && ruff check src tests tools && pytest
-cd ../dotnet && dotnet test Herschel.sln
+cd ../dotnet && dotnet test Qalib.sln
 ```
 
 Contributions are accepted under the project's licence, [Apache-2.0](LICENSE), as its section 5 describes.

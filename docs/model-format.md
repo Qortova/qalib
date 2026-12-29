@@ -1,4 +1,4 @@
-# Herschel model file, format 1.0
+# Qalib model file, format 1.0
 
 Status: format version 1.0, not yet released. This document is normative: a runtime that follows it gives the same
 results as the reference runtime, within the tolerances of decision T-1. The key words MUST,
@@ -12,7 +12,7 @@ linear-algebra solvers.
 ## 1. Encoding
 
 1. A model file is one JSON text (RFC 8259) in UTF-8, without a byte-order mark. Writers SHOULD
-   emit ASCII only, escaping other characters as `\uXXXX`. The extension is `.herschel`.
+   emit ASCII only, escaping other characters as `\uXXXX`. The extension is `.qalib`.
 2. **Arrays.** Every floating-point array is an object:
 
    ```json
@@ -47,7 +47,7 @@ linear-algebra solvers.
 | Member | Type | Meaning |
 |---|---|---|
 | `sha256` | string | §2 |
-| `format` | string | MUST be `"herschel-model"` |
+| `format` | string | MUST be `"qalib-model"` |
 | `format_version` | string | `"MAJOR.MINOR"`, here `"1.0"` |
 | `model_id` | string | a UUID chosen by the writer |
 | `created` | string | UTC time, `YYYY-MM-DDTHH:MM:SSZ` |
@@ -152,7 +152,7 @@ For a preprocessed spectrum `x` (length p):
   the same levels in both.
 - `method` names the formula (see the theory pages). `notes` is free text describing how the set
   was made; runtimes do not interpret it.
-- Herschel writes a `theoretical` set, from distribution formulas, and, when asked, a
+- Qalib writes a `theoretical` set, from distribution formulas, and, when asked, a
   `cross-validated` set, from order statistics of cross-validated T² and Q values (decision C-18).
   Runtimes treat every set the same way.
 - `parameters` lets authoring software recompute the theoretical limits at other levels;

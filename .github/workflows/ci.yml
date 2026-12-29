@@ -47,7 +47,7 @@ jobs:
       - name: Golden files through the runtime, without SciPy or scikit-learn
         working-directory: python
         run: |
-          PYTHONPATH=src python -c "import sys, herschel.runtime; assert 'scipy' not in sys.modules and 'sklearn' not in sys.modules"
+          PYTHONPATH=src python -c "import sys, qalib.runtime; assert 'scipy' not in sys.modules and 'sklearn' not in sys.modules"
           PYTHONPATH=src python -m pytest tests/test_golden.py -p no:cacheprovider
 
   docs:
@@ -77,6 +77,6 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
-      - run: dotnet test Herschel.sln --configuration Release
+      - run: dotnet test Qalib.sln --configuration Release
       - name: Cross-runtime discrepancy report
-        run: dotnet test Herschel.sln --configuration Release --no-build --filter DiscrepancyReport --logger "console;verbosity=detailed"
+        run: dotnet test Qalib.sln --configuration Release --no-build --filter DiscrepancyReport --logger "console;verbosity=detailed"

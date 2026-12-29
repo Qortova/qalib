@@ -1,6 +1,6 @@
 # Parity reports
 
-Herschel's results compared with open implementations run as black boxes and with published results. Regenerate with `python parity/run_parity.py` (needs R with pls and mdatools, and the datasets of `datasets/registry.json`).
+Qalib's results compared with open implementations run as black boxes and with published results. Regenerate with `python parity/run_parity.py` (needs R with pls and mdatools, and the datasets of `datasets/registry.json`).
 
 | Dataset | Comparisons | Agree | Convention differs | Explained | Differ |
 |---|---|---|---|---|---|
@@ -10,4 +10,4 @@ Herschel's results compared with open implementations run as black boxes and wit
 | [mango dry matter, Vis-NIR (four seasons)](mango.md) | 30 | 27 | 2 | 1 | 0 |
 | [tobacco leaf NIR (13 constituents, six origins)](tobacco.md) | 48 | 44 | 3 | 1 | 0 |
 
-*Explained* covers numerical conditioning, a method that is not the same as Herschel's, and results whose method is not documented; each report says which.
+*Explained* covers numerical conditioning, a method that is not the same as Qalib's, and results whose method is not documented; each report says which.
