@@ -2,7 +2,7 @@
 
 **Chemometrics you can check.**
 
-Qalib is an open-source library for calibration models on spectra. You build models in Python and run them in Python or C#. It covers preprocessing, PCA, PLS, PCR and PLS-DA, with Hotelling's T² and Q residuals to tell you when a sample lies outside what a model has learned. A model is saved as an open, versioned file with a published spec, so any runtime can read it, including one you write. Every method has a theory page that cites the literature it comes from.
+Qalib is an open-source library for calibration models on spectra. You build models in Python and run them in Python or C#. It covers preprocessing, PCA, PLS, PCR and PLS-DA, with Hotelling's T² and Q residuals to tell you when a sample lies outside what a model has learned. A model is saved as an open, versioned file with a published spec, so any runtime can read it, including one you write. Every method has a theory page that cites the literature it comes from. The same model file gives the same predictions in both languages, within a small stated tolerance, and shared tests check that before every release.
 
 **Status:** version 0.1.0, not yet released. The methods, the model file and both runtimes work and are tested. Nothing is on PyPI or NuGet yet, and the API may still change before 1.0. See the [changelog](CHANGELOG.md).
 
