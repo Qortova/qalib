@@ -8,7 +8,7 @@ import herschel
 
 project = "Herschel"
 release = version = herschel.__version__
-html_show_copyright = False  # the copyright line is added once the licence is chosen
+html_show_copyright = False
 
 extensions = [
     "myst_parser",

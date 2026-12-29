@@ -9,7 +9,7 @@ Herschel is an open-source library for calibration models on spectra. You build 
 - [v1 specification (draft)](docs/spec.md)
 - [Design decisions](docs/decisions.md)
 
-Licence: not yet chosen.
+Licence: [Apache-2.0](LICENSE).
 
 ### Why "Herschel"
 

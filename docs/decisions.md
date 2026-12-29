@@ -30,6 +30,7 @@ and the decider.
 | D-016 | 2026-12-29 | Agent, provisional | Asking for more components than the rank of X is an error in every model. What is left of X counts as rounding error below 10 ε · max(n, p) of X's own size. | PCA and SIMPLS used to accept such a component. Its score variance was rounding error (1e-27 in a test), so T² of a normal spectrum reached 1e12. The old SIMPLS threshold also depended on the units of X. |
 | D-017 | 2026-12-29 | Agent, provisional | Savitzky–Golay kernels are fitted on window positions scaled to [−1, 1]. | In raw point numbers the least-squares problem is badly conditioned. Against exact arithmetic the kernel error was 3e-5 at window 101, order 8, and 100 % at window 201, order 8. It is now below 1e-13 in every case tried. Usual settings (window 15, order 2) were never affected. |
 | D-018 | 2026-12-29 | Agent, provisional | Model-file readers refuse, as `MALFORMED`, numbers beyond binary64, integers above 2³¹ − 1, a negative `match_tolerance`, a `type` that is not a string, and nesting beyond 64 levels (model-format §1, §4). | The two runtimes disagreed on such files, and the Python one could fail with an error outside the documented codes. 6,000 randomly altered files now get the same accept-or-refuse decision from both. |
+| D-019 | 2026-12-29 | Khaled Hawas | The licence is Apache-2.0. | Permissive, allows commercial use, and includes an explicit patent grant. |
 
 ## Open: conventions (C)
 
