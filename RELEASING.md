@@ -17,7 +17,7 @@ Neither site needs a stored password or API key.
 1. Set the version in `python/src/herschel/__init__.py`, `Herschel.Runtime.csproj` and `CITATION.cff`. Decision D-020 says which number to use.
 2. Regenerate the [parity reports](parity/README.md) and read any verdict that changed.
 3. Add the changelog entry, and update the status and install sections of the README.
-4. Rehearse: run the Release workflow with `publish` off. It runs every test, builds both packages, installs them and tries them.
+4. Rehearse: run the Release workflow on your branch with `publish` off. (GitHub offers the workflow only once `release.yml` is on `main`, so for the first release, merge before rehearsing.) It runs every test, builds both packages, installs them and tries them.
 5. Put the release date in the changelog, as `## 0.1.0 (2027-01-31)`, and merge to `main`.
 6. Run the workflow from `main` with `publish` on, then approve the two publishing jobs. A published version can be hidden, but never replaced.
 7. Install both packages from PyPI and NuGet on a clean machine and run the README example.
